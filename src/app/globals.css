@@ -1,0 +1,214 @@
+@import "tailwindcss";
+
+:root {
+  --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  --apple-black: #050608;
+  --apple-light-bg: #f3f5f8;
+  --apple-text-dark: #11151c;
+  --gold-primary: #a47a2c;
+  --gold-bright: #c79e47;
+  --gold-soft: rgba(164, 122, 44, 0.14);
+  --gold-deep: #5e4318;
+  --apple-blue: var(--gold-primary);
+  --apple-link-light: #87631f;
+  --apple-link-dark: #b88c35;
+  --apple-focus: var(--gold-primary);
+  --apple-shadow-card: 0 18px 44px rgba(7, 11, 18, 0.16);
+  --apple-nav-glass: rgba(8, 12, 18, 0.72);
+
+  --background: #eff2f7;
+  --background-secondary: #e2e7ef;
+  --surface: rgba(255, 255, 255, 0.86);
+  --surface-elevated: rgba(247, 250, 253, 0.96);
+  --glass: rgba(255, 255, 255, 0.9);
+  --glass-strong: rgba(251, 252, 255, 0.96);
+  --glass-border: rgba(15, 23, 42, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.88);
+  --glass-reflection: rgba(255, 255, 255, 0.42);
+  --glass-inner-shadow: rgba(15, 23, 42, 0.06);
+  --text-primary: #0b0d10;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --accent: var(--gold-primary);
+  --accent-soft: var(--gold-soft);
+  --success: #2cc97f;
+  --success-soft: rgba(44, 201, 127, 0.16);
+  --warning: #ffb020;
+  --warning-soft: rgba(255, 176, 32, 0.14);
+  --ring: rgba(164, 122, 44, 0.3);
+  --shadow: 0 18px 40px rgba(12, 16, 24, 0.12);
+  --shadow-strong: 0 30px 70px rgba(12, 16, 24, 0.18);
+  --mesh-1: rgba(255, 255, 255, 0.08);
+  --mesh-2: rgba(164, 122, 44, 0.07);
+  --mesh-3: rgba(255, 176, 32, 0.04);
+  --mesh-4: rgba(15, 23, 42, 0.06);
+  --mesh-gold: rgba(255, 176, 32, 0.08);
+  --mesh-olive: rgba(34, 197, 94, 0.04);
+  --mesh-depth: rgba(15, 23, 42, 0.05);
+}
+
+.dark {
+  --apple-black: #050608;
+  --apple-light-bg: #11161d;
+  --apple-text-dark: #f6f8fb;
+  --gold-primary: #d6ae5d;
+  --gold-bright: #efd68c;
+  --gold-soft: rgba(214, 174, 93, 0.16);
+  --gold-deep: #4f3917;
+  --apple-blue: var(--gold-primary);
+  --apple-link-dark: var(--gold-bright);
+  --apple-focus: var(--gold-primary);
+  --apple-nav-glass: rgba(10, 8, 5, 0.9);
+  --apple-shadow-card: 0 20px 48px rgba(0, 0, 0, 0.38);
+
+  --background: #070604;
+  --background-secondary: #0b0906;
+  --surface: rgba(18, 16, 12, 0.97);
+  --surface-elevated: rgba(25, 22, 17, 0.98);
+  --glass: rgba(15, 13, 10, 0.96);
+  --glass-strong: rgba(22, 19, 14, 0.98);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-reflection: rgba(255, 255, 255, 0.03);
+  --glass-inner-shadow: rgba(0, 0, 0, 0.45);
+  --text-primary: #f2f4f7;
+  --text-secondary: #b4bdc9;
+  --text-muted: #7b8491;
+  --accent: var(--gold-primary);
+  --accent-soft: var(--gold-soft);
+  --success: #33d17f;
+  --success-soft: rgba(51, 209, 127, 0.16);
+  --warning: #ffb020;
+  --warning-soft: rgba(255, 176, 32, 0.18);
+  --ring: rgba(214, 174, 93, 0.42);
+  --shadow: 0 18px 42px rgba(0, 0, 0, 0.35);
+  --shadow-strong: 0 32px 80px rgba(0, 0, 0, 0.48);
+  --mesh-1: rgba(255, 255, 255, 0.02);
+  --mesh-2: rgba(214, 174, 93, 0.08);
+  --mesh-3: rgba(255, 176, 32, 0.03);
+  --mesh-4: rgba(255, 255, 255, 0.015);
+  --mesh-gold: rgba(255, 176, 32, 0.08);
+  --mesh-olive: rgba(32, 201, 151, 0.03);
+  --mesh-depth: rgba(0, 0, 0, 0.32);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-system);
+  --font-mono: var(--font-mono);
+}
+
+.glass-mesh-bg {
+  background:
+    radial-gradient(88% 48% at 50% -4%, var(--mesh-2), transparent 62%),
+    radial-gradient(72% 38% at 85% 100%, var(--mesh-3), transparent 68%),
+    linear-gradient(180deg, var(--background) 0%, var(--background-secondary) 100%);
+}
+
+.glass-surface {
+  background: color-mix(in srgb, var(--glass) 96%, transparent);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -18px 32px var(--glass-inner-shadow),
+    var(--shadow);
+}
+
+.glass-surface-strong {
+  background: color-mix(in srgb, var(--glass-strong) 98%, transparent);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 1px solid color-mix(in srgb, var(--glass-border) 92%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -22px 40px var(--glass-inner-shadow),
+    var(--shadow-strong);
+}
+
+.glass-inner-shine {
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 10px 20px -18px var(--glass-reflection);
+}
+
+.glass-float {
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    var(--shadow);
+}
+
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-system);
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: rgba(214, 174, 93, 0.28);
+  color: #fffaf0;
+}
+
+.exercise-type-art {
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+
+.exercise-type-art__line {
+  width: 132%;
+  line-height: 0.72;
+  letter-spacing: -0.095em;
+  transform: scaleX(0.76);
+  transform-origin: left center;
+}
+
+.text-primary {
+  color: var(--text-primary);
+}
+
+.text-secondary {
+  color: var(--text-secondary);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.bg-surface {
+  background: var(--surface);
+}
+
+.bg-surface-elevated {
+  background: var(--surface-elevated);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+[role="button"],
+[role="tab"],
+a[href],
+label[for],
+select,
+summary {
+  touch-action: manipulation;
+}
+
+.glass-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
