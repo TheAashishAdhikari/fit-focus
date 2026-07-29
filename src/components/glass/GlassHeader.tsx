@@ -47,8 +47,8 @@ export default function GlassHeader({
 }) {
   return (
     <header className="sticky top-[max(0.45rem,env(safe-area-inset-top))] z-50 px-3">
-      <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-[1.55rem] border border-white/8 bg-[var(--apple-nav-glass)] px-4 py-3 shadow-[0_16px_42px_rgba(0,0,0,0.28)] backdrop-blur-[24px]">
-        <div className="flex min-w-0 items-center gap-3">
+      <div className="mx-auto flex max-w-md items-center justify-between gap-2.5 rounded-[1.35rem] border border-white/8 bg-[var(--apple-nav-glass)] px-3.5 py-2.5 shadow-[0_16px_42px_rgba(0,0,0,0.28)] backdrop-blur-[24px]">
+        <div className="flex min-w-0 items-center gap-2.5">
           {onBack && (
             <button
               type="button"

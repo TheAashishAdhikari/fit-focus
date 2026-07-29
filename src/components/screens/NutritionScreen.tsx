@@ -977,7 +977,7 @@ export default function NutritionScreen({
           </div>
         )}
 
-        <section className="border-b border-white/6 bg-[#171510] px-5 pb-6 pt-[max(1rem,env(safe-area-inset-top))]">
+        <section className="border-b border-white/6 bg-[#171510] px-4 pb-5 pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
               <div className="flex h-[4.8rem] w-[4.8rem] items-center justify-center rounded-full bg-[#e7e7e7] text-[1.65rem] font-semibold tracking-[-0.04em] text-[#0d0f13]">
@@ -995,7 +995,7 @@ export default function NutritionScreen({
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-b-[2.9rem] border-b border-white/6 bg-[#16140f] shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
+        <section className="overflow-hidden rounded-b-[2.4rem] border-b border-white/6 bg-[#16140f] shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
           <div className="grid grid-cols-7 gap-1.5 px-3 pb-1 pt-3">
             {weekDays.map((date) => (
               <NutritionWeekDayButton
@@ -1007,11 +1007,11 @@ export default function NutritionScreen({
             ))}
           </div>
 
-          <div className="px-5 pb-4 pt-4">
+          <div className="px-4 pb-3.5 pt-3.5">
             <button
               type="button"
               onClick={() => openSettings("macros")}
-              className="grid w-full grid-cols-[repeat(4,minmax(0,1fr))_1.4rem] items-center gap-3 rounded-[2rem] border border-[var(--gold-primary)]/10 bg-[#1c1913] px-4 py-4 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-transform active:scale-[0.995]"
+              className="grid w-full grid-cols-[repeat(4,minmax(0,1fr))_1.4rem] items-center gap-3 rounded-[1.55rem] border border-[var(--gold-primary)]/10 bg-[#1c1913] px-3.5 py-3.5 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-transform active:scale-[0.995]"
             >
               <NutritionMetric
                 icon={<Flame className="h-[1rem] w-[1rem]" strokeWidth={2} />}
@@ -1052,19 +1052,19 @@ export default function NutritionScreen({
           </div>
         </section>
 
-        <section className="relative flex-1 px-5 pb-[calc(13rem+env(safe-area-inset-bottom))] pt-5">
+        <section className="relative flex-1 px-4 pb-[calc(12.5rem+env(safe-area-inset-bottom))] pt-4">
           <div
             className="pointer-events-none absolute bottom-[16rem] left-[4.35rem] top-0 w-px bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.18),rgba(255,255,255,0.05))]"
             style={{ backgroundImage: "repeating-linear-gradient(to bottom, rgba(255,255,255,0.1) 0 10px, transparent 10px 18px)" }}
             aria-hidden
           />
 
-          <div className="space-y-5">
+          <div className="space-y-4">
             {(visibleHours.length > 0 ? visibleHours : [activeDay.startHour]).map((hour) => {
               const slotMeals = mealsByHour.get(hour) ?? [];
               return (
                 <div key={`slot-${hour}`} className="relative">
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-3.5">
                     <div className="inline-flex min-h-[4.2rem] min-w-[6.7rem] items-center justify-center rounded-[1.35rem] bg-white/[0.12] px-4 text-[1.1rem] font-semibold tracking-[-0.04em] text-white/92">
                       {formatHourLabel(hour)}
                     </div>
@@ -1081,8 +1081,8 @@ export default function NutritionScreen({
                   {slotMeals.length > 0 && (
                     <div className="ml-[8.35rem] mt-3 space-y-3">
                       {slotMeals.map((meal) => (
-                        <div key={meal.createdAt} className="rounded-[1.4rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-4 py-4 shadow-[0_16px_32px_rgba(0,0,0,0.2)]">
-                          <div className="flex items-start justify-between gap-4">
+                        <div key={meal.createdAt} className="rounded-[1.2rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-3.5 py-3.5 shadow-[0_16px_32px_rgba(0,0,0,0.2)]">
+                          <div className="flex items-start justify-between gap-3.5">
                             <div className="min-w-0">
                               <p className="truncate text-[1rem] font-semibold tracking-[-0.03em] text-white">{meal.name}</p>
                               <p className="mt-1 text-[0.82rem] font-medium text-white/46">{meal.detail}</p>
@@ -1136,7 +1136,7 @@ export default function NutritionScreen({
             <button
               type="button"
               onClick={() => openSearch("search", selectedDate.getHours())}
-              className="touch-pan-y flex w-full items-center gap-3 rounded-[1.45rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-5 py-4 text-left shadow-[0_16px_32px_rgba(0,0,0,0.22)]"
+              className="touch-pan-y flex w-full items-center gap-3 rounded-[1.2rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-4 py-3.5 text-left shadow-[0_16px_32px_rgba(0,0,0,0.22)]"
             >
               <Search className="h-6 w-6 shrink-0 text-white/42" strokeWidth={2} />
               <span className="flex-1 text-[1rem] font-medium tracking-[-0.02em] text-white/36">Search food database</span>
@@ -1147,8 +1147,8 @@ export default function NutritionScreen({
       </div>
 
       <NutritionOverlay open={settingsOpen} onClose={() => setSettingsOpen(false)}>
-        <div className="glass-scroll glass-scroll-overlay min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
-          <div className="grid grid-cols-2 gap-4">
+        <div className="glass-scroll glass-scroll-overlay min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-4">
+          <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setSettingsTab("macros")}
@@ -1178,7 +1178,7 @@ export default function NutritionScreen({
           </div>
 
           {settingsTab === "macros" ? (
-            <div className="space-y-6 pb-2 pt-6">
+            <div className="space-y-5 pb-2 pt-5">
               <MacroPresetCard
                 preset={MACRO_PRESETS[0]}
                 selected={draftPresetId === "custom"}
@@ -1200,18 +1200,18 @@ export default function NutritionScreen({
                 ))}
               </div>
 
-              <div className="grid grid-cols-2 gap-4 pt-2">
+              <div className="grid grid-cols-2 gap-3 pt-2">
                 <PrimaryActionButton label="Cancel" variant="secondary" onClick={() => setSettingsOpen(false)} />
                 <PrimaryActionButton label="Apply" variant="primary" onClick={applyMacroPreset} />
               </div>
             </div>
           ) : (
-            <div className="space-y-6 pb-2 pt-6">
+            <div className="space-y-5 pb-2 pt-5">
               <p className="text-[1.2rem] leading-[1.45] tracking-[-0.03em] text-white/58">
                 Select the default hours to display on your timeline.
               </p>
 
-              <div className="flex items-center justify-between gap-4 rounded-[1.45rem] border border-white/8 bg-white/[0.03] px-5 py-5">
+              <div className="flex items-center justify-between gap-3.5 rounded-[1.2rem] border border-white/8 bg-white/[0.03] px-4 py-4">
                 <div>
                   <p className="text-[1rem] font-semibold tracking-[-0.03em] text-white">Hide All Empty Timeslots</p>
                   <p className="mt-1 text-[0.88rem] text-white/42">Only keep hours that already have meals logged.</p>
@@ -1225,12 +1225,12 @@ export default function NutritionScreen({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-[1.45rem] border border-white/8 bg-white/[0.03] px-5 py-5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-[1.2rem] border border-white/8 bg-white/[0.03] px-4 py-4">
                   <p className="text-[0.9rem] font-semibold text-white/42">Starts at:</p>
                   <p className="mt-3 text-[1.9rem] font-semibold tracking-[-0.05em] text-white">{formatHourLabel(draftTimeline.start)}</p>
                 </div>
-                <div className="rounded-[1.45rem] border border-white/8 bg-white/[0.03] px-5 py-5">
+                <div className="rounded-[1.2rem] border border-white/8 bg-white/[0.03] px-4 py-4">
                   <p className="text-[0.9rem] font-semibold text-white/42">Ends at:</p>
                   <p className="mt-3 text-[1.9rem] font-semibold tracking-[-0.05em] text-white">{formatHourLabel(draftTimeline.end)}</p>
                 </div>
@@ -1247,7 +1247,7 @@ export default function NutritionScreen({
                 }
               />
 
-              <div className="grid grid-cols-2 gap-4 pt-2">
+              <div className="grid grid-cols-2 gap-3 pt-2">
                 <PrimaryActionButton label="Cancel" variant="secondary" onClick={() => setSettingsOpen(false)} />
                 <PrimaryActionButton label="Apply" variant="primary" onClick={applyTimelineSettings} />
               </div>
@@ -1257,7 +1257,7 @@ export default function NutritionScreen({
       </NutritionOverlay>
 
       <FullScreenOverlay open={calendarOpen}>
-        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-5 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-4 pb-[calc(9.5rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={() => setCalendarOpen(false)}
@@ -1267,7 +1267,7 @@ export default function NutritionScreen({
             <ChevronLeft className="h-7 w-7" strokeWidth={2.4} />
           </button>
 
-          <div className="mt-8 space-y-10">
+          <div className="mt-7 space-y-8">
             <MonthSection
               monthDate={selectedDate}
               selectedDate={selectedDate}
@@ -1325,7 +1325,7 @@ export default function NutritionScreen({
       </FullScreenOverlay>
 
       <FullScreenOverlay open={searchOpen}>
-        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -1348,7 +1348,7 @@ export default function NutritionScreen({
             </div>
           </div>
 
-          <div className="mt-10 flex items-start justify-between gap-4">
+          <div className="mt-8 flex items-start justify-between gap-3.5">
             <div>
               <p className="text-[2.35rem] font-semibold tracking-[-0.07em] text-white">
                 {searchMode === "favorites"
@@ -1368,7 +1368,7 @@ export default function NutritionScreen({
           </div>
 
           {searchMode !== "scan" && (
-            <label className="mt-8 flex items-center gap-3 rounded-[1.35rem] bg-white/[0.09] px-4 py-4">
+            <label className="mt-6 flex items-center gap-3 rounded-[1.15rem] bg-white/[0.09] px-3.5 py-3.5">
               <Search className="h-7 w-7 shrink-0 text-white/38" strokeWidth={2} />
               <input
                 ref={searchInputRef}
@@ -1381,7 +1381,7 @@ export default function NutritionScreen({
           )}
 
           {searchMode === "scan" ? (
-            <div className="mt-12 rounded-[1.6rem] border border-dashed border-white/12 bg-white/[0.03] px-6 py-14 text-center">
+            <div className="mt-10 rounded-[1.35rem] border border-dashed border-white/12 bg-white/[0.03] px-5 py-12 text-center">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#101114] text-white/54">
                 <Barcode className="h-9 w-9" strokeWidth={1.8} />
               </div>
@@ -1398,13 +1398,13 @@ export default function NutritionScreen({
               </button>
             </div>
           ) : searchResults.length > 0 ? (
-            <div className="mt-8 space-y-3">
+            <div className="mt-6 space-y-2.5">
               {searchResults.map((food) => (
                 <button
                   key={food.id}
                   type="button"
                   onClick={() => addFoodToSlot(food)}
-                  className="flex w-full items-start justify-between gap-4 rounded-[1.35rem] border border-white/7 bg-white/[0.05] px-4 py-4 text-left transition-transform active:scale-[0.99]"
+                  className="flex w-full items-start justify-between gap-3.5 rounded-[1.15rem] border border-white/7 bg-white/[0.05] px-3.5 py-3.5 text-left transition-transform active:scale-[0.99]"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-[1rem] font-semibold tracking-[-0.03em] text-white">{food.name}</p>
@@ -1460,7 +1460,7 @@ function MacroPresetCard({
       type="button"
       onClick={onSelect}
       className={cn(
-        "w-full rounded-[1.55rem] border px-5 py-5 text-left transition-transform active:scale-[0.995]",
+        "w-full rounded-[1.35rem] border px-4 py-4 text-left transition-transform active:scale-[0.995]",
         selected ? "border-white/12 bg-white/[0.06]" : "border-transparent bg-white/[0.04]"
       )}
     >

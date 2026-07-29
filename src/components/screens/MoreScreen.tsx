@@ -125,7 +125,7 @@ function MenuRow({
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[4.65rem] w-full items-center gap-3.5 border-b border-white/[0.055] px-2.5 py-2.5 text-left last:border-b-0 transition-colors hover:bg-white/[0.018] active:bg-white/[0.035] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--gold-primary)]"
+      className="flex min-h-[4.15rem] w-full items-center gap-3 border-b border-white/[0.055] px-2 py-2 text-left last:border-b-0 transition-colors hover:bg-white/[0.018] active:bg-white/[0.035] focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-[var(--gold-primary)]"
     >
       <MenuIcon Icon={Icon} accent={accent} />
       <span className="min-w-0 flex-1 truncate text-[1.03rem] font-medium tracking-[-0.025em] text-white/92">{label}</span>
@@ -539,12 +539,12 @@ export default function MoreScreen({
 
   return (
     <div className="min-h-full bg-[#08090b] pb-8 text-white">
-      <header className="px-5 pb-5 pt-[max(2rem,env(safe-area-inset-top))]">
+      <header className="px-4 pb-4 pt-[max(1.7rem,env(safe-area-inset-top))]">
         <h1 className="text-[2rem] font-semibold tracking-[-0.055em] text-white">More</h1>
         <button
           type="button"
           onClick={() => setView("profile")}
-          className="mt-5 flex w-full items-center gap-3.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
+          className="mt-4 flex w-full items-center gap-3 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
         >
           <span className="flex h-[4.35rem] w-[4.35rem] shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#f5f6f8] text-[1.18rem] font-semibold tracking-[-0.04em] text-[#090b0f]">
             {profile.avatarUrl ? (
@@ -561,11 +561,11 @@ export default function MoreScreen({
         </button>
       </header>
 
-      <main className="space-y-5 px-4">
+      <main className="space-y-4 px-3.5">
         <button
           type="button"
           onClick={() => setToast("GrOd Circle access is coming soon.")}
-          className="flex min-h-[6.5rem] w-full items-center gap-4 overflow-hidden rounded-[1rem] border border-[var(--gold-primary)]/42 bg-[radial-gradient(90%_140%_at_100%_0%,rgba(var(--accent-rgb),0.18),transparent_58%),linear-gradient(120deg,#251012,#120b0c)] px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
+          className="flex min-h-[5.75rem] w-full items-center gap-3.5 overflow-hidden rounded-[0.95rem] border border-[var(--gold-primary)]/42 bg-[radial-gradient(90%_140%_at_100%_0%,rgba(var(--accent-rgb),0.18),transparent_58%),linear-gradient(120deg,#251012,#120b0c)] px-4 py-3.5 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[1.15rem] font-semibold tracking-[-0.03em] text-white">Train better together</span>
@@ -578,14 +578,14 @@ export default function MoreScreen({
 
         <section>
           <SectionLabel>Referrals</SectionLabel>
-          <div className="rounded-[1.2rem] bg-[#17191d] p-2.5">
+          <div className="rounded-[1.05rem] bg-[#17191d] p-2">
             <MenuRow label="Referral program" Icon={Gift} accent trailing="Invite & earn" onClick={copyReferralCode} />
           </div>
         </section>
 
         <section>
           <SectionLabel>Account and settings</SectionLabel>
-          <div className="overflow-hidden rounded-[1.2rem] bg-[#17191d] p-2.5">
+          <div className="overflow-hidden rounded-[1.05rem] bg-[#17191d] p-2">
             <MenuRow label="Manage Profile" Icon={Settings} onClick={() => setView("profile")} />
             <MenuRow label="Manage Notifications" Icon={Bell} onClick={() => setView("notifications")} />
             <MenuRow label="Manage Subscriptions" Icon={CreditCard} onClick={() => setView("subscriptions")} />
@@ -594,7 +594,7 @@ export default function MoreScreen({
 
         <section>
           <SectionLabel>Support</SectionLabel>
-          <div className="overflow-hidden rounded-[1.2rem] bg-[#17191d] p-2.5">
+          <div className="overflow-hidden rounded-[1.05rem] bg-[#17191d] p-2">
             <MenuRow label="Message Support" Icon={MessageCircle} onClick={() => setView("support")} />
             <MenuRow label="Privacy Policy" Icon={ShieldCheck} onClick={() => setView("privacy")} />
             <MenuRow label="Terms & Conditions" Icon={FileText} onClick={() => setView("terms")} />
@@ -602,7 +602,7 @@ export default function MoreScreen({
           </div>
         </section>
 
-        <button type="button" onClick={onSignOut} className="flex h-14 w-full items-center justify-center gap-3 rounded-[0.95rem] bg-[#222019] text-[1.05rem] font-semibold tracking-[-0.025em] text-white transition-colors hover:bg-[#2a261d] focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]">
+        <button type="button" onClick={onSignOut} className="flex h-12 w-full items-center justify-center gap-3 rounded-[0.9rem] bg-[#222019] text-[1.02rem] font-semibold tracking-[-0.025em] text-white transition-colors hover:bg-[#2a261d] focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]">
           <LogOut className="h-6 w-6" strokeWidth={1.8} /> Sign out
         </button>
         <p className="pb-2 pt-1 text-center text-[0.82rem] font-medium text-white/24">FitFocus by GrOd · v1.0.0</p>

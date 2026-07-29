@@ -131,10 +131,10 @@ export default function HomeDashboardScreen({
   }
 
   return (
-    <div className="min-h-full bg-[#070604] pb-5 text-[#f5f7fb]">
-      <header className="flex items-center justify-between gap-4 px-5 pb-7 pt-[max(1.8rem,env(safe-area-inset-top))]">
-        <div className="flex min-w-0 items-center gap-3.5">
-          <div className="flex h-[4.15rem] w-[4.15rem] shrink-0 items-center justify-center rounded-full bg-[#f4f6fa] text-[1.12rem] font-semibold tracking-[-0.04em] text-[#090b0f]">
+    <div className="min-h-full bg-[#070604] pb-4 text-[#f5f7fb]">
+      <header className="flex items-center justify-between gap-4 px-4 pb-5 pt-[max(1.55rem,env(safe-area-inset-top))]">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="flex h-[3.9rem] w-[3.9rem] shrink-0 items-center justify-center rounded-full bg-[#f4f6fa] text-[1.06rem] font-semibold tracking-[-0.04em] text-[#090b0f]">
             {initials(displayName)}
           </div>
           <div className="min-w-0">
@@ -144,7 +144,7 @@ export default function HomeDashboardScreen({
             <p className="mt-2 text-[0.95rem] font-semibold tracking-[-0.025em] text-[#787f8b]">{formatDate(now)}</p>
           </div>
         </div>
-        <div className="flex h-[3.8rem] shrink-0 items-center overflow-hidden rounded-[0.85rem] bg-[#181a1f]">
+        <div className="flex h-[3.5rem] shrink-0 items-center overflow-hidden rounded-[0.8rem] bg-[#181a1f]">
           <span className="px-4 text-[1.13rem] font-semibold tracking-[-0.035em] text-white">225 XP</span>
           <span className="flex h-full w-12 items-center justify-center bg-white/[0.035] text-white">
             <Award className="h-6 w-6" fill="currentColor" strokeWidth={1.8} />
@@ -152,9 +152,9 @@ export default function HomeDashboardScreen({
         </div>
       </header>
 
-      <main className="space-y-5 px-4">
+      <main className="space-y-4 px-3.5">
         <section>
-          <div className="mb-3 flex items-center justify-between px-0.5">
+          <div className="mb-2.5 flex items-center justify-between px-0.5">
             <div>
               <p className="text-[1.55rem] font-semibold tracking-[-0.045em] text-white">GrOd Split</p>
               <p className="mt-1 text-[0.78rem] font-medium uppercase tracking-[0.16em] text-[#747d89]">Performance cycle</p>
@@ -169,27 +169,27 @@ export default function HomeDashboardScreen({
           </div>
 
           {activeDay && (
-            <article className="relative h-[25.5rem] overflow-hidden rounded-[1.55rem] border border-white/10 bg-[#0d1117] shadow-[0_24px_64px_rgba(0,0,0,0.38)]">
+            <article className="relative h-[24.25rem] overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#0d1117] shadow-[0_24px_64px_rgba(0,0,0,0.38)]">
               <TrainingHeroArt name={activeHeroName} badge={`D${activeDayIndex + 1}`} />
-              <div className="absolute right-5 top-5 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded-full border border-dashed border-white/68 bg-black/24 text-center">
+              <div className="absolute right-4 top-4 flex h-16 w-16 flex-col items-center justify-center rounded-full border border-dashed border-white/68 bg-black/24 text-center">
                 <span className="text-[1rem] font-semibold leading-none text-[var(--gold-bright)]">{activeMinutes}</span>
                 <span className="mt-1 text-[0.65rem] font-semibold text-white">min</span>
               </div>
-              <div className="absolute bottom-5 left-5 right-5">
+              <div className="absolute bottom-4 left-4 right-4">
                 <p className="text-[0.84rem] font-semibold text-[var(--gold-bright)]">{"///"} {completedWeek === 0 ? "Ready" : "In progress"}</p>
-                <div className="mt-2 flex items-end justify-between gap-3">
+                <div className="mt-1.5 flex items-end justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="max-w-[9ch] text-[2.55rem] font-semibold leading-[0.94] tracking-[-0.065em] text-white">
                       {dayTitle(activeDay.name).split("+")[0].trim()}
                     </h2>
-                    <p className="mt-3 line-clamp-1 text-[0.83rem] font-medium text-white/52">
+                    <p className="mt-2 line-clamp-1 text-[0.83rem] font-medium text-white/52">
                       {activeDay.focus.split(",").slice(0, 4).join(" · ")}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onStartWorkout(activeDay.id)}
-                    className="inline-flex h-[3.2rem] shrink-0 items-center justify-center rounded-[0.95rem] bg-[var(--gold-primary)] px-5 text-[0.98rem] font-semibold tracking-[-0.025em] text-[var(--accent-contrast)] shadow-[0_10px_30px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-bright)]"
+                    className="inline-flex h-12 shrink-0 items-center justify-center rounded-[0.9rem] bg-[var(--gold-primary)] px-4 text-[0.95rem] font-semibold tracking-[-0.025em] text-[var(--accent-contrast)] shadow-[0_10px_30px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-bright)]"
                   >
                     {completedWeek > 0 ? "Resume" : "Start Day 1"}
                   </button>
@@ -202,7 +202,7 @@ export default function HomeDashboardScreen({
         <button
           type="button"
           onClick={onOpenProgram}
-          className="flex w-full items-center gap-3 rounded-[1.45rem] border border-[var(--gold-primary)]/8 bg-[#18150f] px-5 py-4 text-left transition-transform active:scale-[0.992] focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
+          className="flex w-full items-center gap-3 rounded-[1.25rem] border border-[var(--gold-primary)]/8 bg-[#18150f] px-4 py-3.5 text-left transition-transform active:scale-[0.992] focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
         >
           <span className="text-[1.05rem] font-semibold text-white">
             W1 <span className="sr-only">{weeklyCompletionPercent}% complete</span>
@@ -222,7 +222,7 @@ export default function HomeDashboardScreen({
         </button>
 
         <section>
-          <div className="mb-3 flex items-center justify-between px-0.5">
+          <div className="mb-2.5 flex items-center justify-between px-0.5">
             <h2 className="text-[1.55rem] font-semibold tracking-[-0.045em] text-white">Workouts</h2>
             <button type="button" onClick={onOpenProgram} className="inline-flex items-center gap-1 text-[0.92rem] font-semibold text-white/48">
               Schedule <ChevronRight className="h-4.5 w-4.5" />
@@ -231,9 +231,9 @@ export default function HomeDashboardScreen({
           <button
             type="button"
             onClick={todayLog ? onOpenProgress : () => activeDay && onStartWorkout(activeDay.id)}
-            className="flex w-full items-center gap-4 overflow-hidden rounded-[1.2rem] bg-[#17191d] p-2.5 pr-4 text-left transition-transform active:scale-[0.992]"
+            className="flex w-full items-center gap-3.5 overflow-hidden rounded-[1.05rem] bg-[#17191d] p-2 pr-3.5 text-left transition-transform active:scale-[0.992]"
           >
-            <span className="flex h-[4.8rem] w-[4.8rem] shrink-0 items-center justify-center rounded-[0.9rem] bg-white/[0.045]">
+            <span className="flex h-[4.35rem] w-[4.35rem] shrink-0 items-center justify-center rounded-[0.8rem] bg-white/[0.045]">
               <CalendarDays className="h-8 w-8 text-white/45" strokeWidth={1.7} />
             </span>
             <span className="min-w-0 flex-1">
@@ -249,14 +249,14 @@ export default function HomeDashboardScreen({
         </section>
 
         <section>
-          <div className="mb-3 flex items-center justify-between px-0.5">
+          <div className="mb-2.5 flex items-center justify-between px-0.5">
             <h2 className="text-[1.55rem] font-semibold tracking-[-0.045em] text-white">Stats</h2>
             <button type="button" onClick={onOpenProgress} className="inline-flex items-center gap-1 text-[0.92rem] font-semibold text-white/48">
               See all <ChevronRight className="h-4.5 w-4.5" />
             </button>
           </div>
 
-          <div className="rounded-[1.2rem] bg-[#17191d] p-5">
+          <div className="rounded-[1.05rem] bg-[#17191d] p-4">
             {!weightOpen ? (
               <button type="button" onClick={() => setWeightOpen(true)} className="flex w-full items-center justify-between gap-4 text-left">
                 <span>
@@ -292,8 +292,8 @@ export default function HomeDashboardScreen({
             )}
           </div>
 
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <button type="button" onClick={onOpenNutrition} className="rounded-[1.2rem] bg-[#17191d] p-4 text-left transition-transform active:scale-[0.99]">
+          <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+            <button type="button" onClick={onOpenNutrition} className="rounded-[1.05rem] bg-[#17191d] p-3.5 text-left transition-transform active:scale-[0.99]">
               <div className="flex items-center gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border-[7px] border-[#23262c] text-[#c256ff]">
                   <Flame className="h-5 w-5" />
@@ -304,7 +304,7 @@ export default function HomeDashboardScreen({
                 </span>
               </div>
             </button>
-            <button type="button" onClick={onOpenProgress} className="rounded-[1.2rem] bg-[#17191d] p-4 text-left transition-transform active:scale-[0.99]">
+            <button type="button" onClick={onOpenProgress} className="rounded-[1.05rem] bg-[#17191d] p-3.5 text-left transition-transform active:scale-[0.99]">
               <div className="flex items-center gap-3">
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border-[7px] border-[#23262c] text-[#ffaf19]">
                   <Footprints className="h-5 w-5" />

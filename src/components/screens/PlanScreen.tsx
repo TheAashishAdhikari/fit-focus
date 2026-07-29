@@ -297,21 +297,21 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       <GlassCard featured className="overflow-hidden bg-[linear-gradient(180deg,rgba(17,13,11,0.98),rgba(10,8,6,0.98))]">
         <div className="absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,rgba(var(--accent-rgb),0.18),transparent_58%),radial-gradient(60%_50%_at_0%_100%,rgba(255,255,255,0.04),transparent_62%)]" aria-hidden />
         <div className="relative">
           <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[var(--gold-bright)]">
             Program hub
           </p>
-          <h2 className="mt-3 text-[1.55rem] font-semibold tracking-[-0.045em] text-white">
+          <h2 className="mt-2.5 text-[1.55rem] font-semibold tracking-[-0.045em] text-white">
             Browse program types, then search the exact exercises you want.
           </h2>
-          <p className="mt-2 max-w-[34rem] text-[0.94rem] leading-6 text-white/62">
+          <p className="mt-1.5 max-w-[34rem] text-[0.94rem] leading-6 text-white/62">
             Keep the active GrOd split for tracking, or preview alternatives like Push Pull Legs and Bro Split before you commit.
           </p>
 
-          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
             <label className="flex h-12 min-w-0 flex-1 items-center gap-3 rounded-[1rem] border border-white/10 bg-black/24 px-4 text-white/72">
               <Search className="h-4.5 w-4.5 shrink-0 text-white/42" strokeWidth={2.2} />
               <input
@@ -333,7 +333,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-2.5 flex flex-wrap gap-2">
             {quickPrompts.map((prompt) => (
               <button
                 key={prompt}
@@ -348,7 +348,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
         </div>
       </GlassCard>
 
-      <section className="space-y-3">
+      <section className="space-y-2.5">
         <div className="flex items-end justify-between gap-3 px-1">
           <div>
             <h2 className="text-[1.2rem] font-semibold tracking-[-0.035em] text-white">Program types</h2>
@@ -369,7 +369,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
               onClick={() => selectProgram(program)}
               aria-pressed={selected}
               className={cn(
-                "w-full rounded-[1.7rem] text-left transition-transform active:scale-[0.992]",
+                "w-full rounded-[1.45rem] text-left transition-transform active:scale-[0.992]",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
               )}
             >
@@ -380,7 +380,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
                 )}
               >
                 <div className="absolute inset-0 bg-[radial-gradient(82%_68%_at_100%_0%,rgba(var(--accent-rgb),0.12),transparent_56%)]" aria-hidden />
-                <div className="relative flex items-start justify-between gap-4">
+                <div className="relative flex items-start justify-between gap-3.5">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-[1.08rem] font-semibold tracking-[-0.03em] text-white">{program.name}</h3>
@@ -388,11 +388,11 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
                         {program.status === "active" ? "Current plan" : "Preview"}
                       </GlassBadge>
                     </div>
-                    <p className="mt-1.5 text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white/34">
+                    <p className="mt-1 text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white/34">
                       {program.cadence}
                     </p>
-                    <p className="mt-3 text-[0.92rem] leading-6 text-white/62">{program.summary}</p>
-                    <div className="mt-4 flex flex-wrap gap-1.5">
+                    <p className="mt-2.5 text-[0.92rem] leading-6 text-white/62">{program.summary}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5">
                       {program.focus.slice(0, 4).map((focusArea) => (
                         <GlassBadge key={`${program.id}-${focusArea}`} variant="neutral">
                           {focusArea}
@@ -430,7 +430,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
         </GlassCard>
       )}
 
-      <section className="space-y-3">
+      <section className="space-y-2.5">
         <div className="flex items-end justify-between gap-3 px-1">
           <div>
             <h2 className="text-[1.2rem] font-semibold tracking-[-0.035em] text-white">{selectedProgram.name} week</h2>
@@ -451,7 +451,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
             <GlassCard key={day.id} padding="none" className="overflow-hidden bg-[rgba(16,12,10,0.96)]">
               <button
                 type="button"
-                className="flex min-h-[56px] w-full touch-manipulation items-start justify-between gap-4 p-5 text-left transition active:bg-white/[0.02]"
+                className="flex min-h-[52px] w-full touch-manipulation items-start justify-between gap-3.5 p-4 text-left transition active:bg-white/[0.02]"
                 onClick={() => setExpandedDayId((prev) => (prev === day.id ? null : day.id))}
                 aria-expanded={isExpanded}
                 aria-controls={`plan-${day.id}`}
@@ -474,7 +474,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
               </button>
 
               {isExpanded && (
-                <div id={`plan-${day.id}`} className="space-y-2 border-t border-[color:var(--glass-border)] px-5 pb-5 pt-4">
+                <div id={`plan-${day.id}`} className="space-y-2 border-t border-[color:var(--glass-border)] px-4 pb-4 pt-3.5">
                   {day.exercises.map((exercise) => (
                     <div
                       key={exercise.id}
@@ -496,7 +496,7 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
         })}
       </section>
 
-      <section className="space-y-3">
+      <section className="space-y-2.5">
         <div className="flex items-end justify-between gap-3 px-1">
           <div>
             <h2 className="text-[1.2rem] font-semibold tracking-[-0.035em] text-white">Exercise finder</h2>

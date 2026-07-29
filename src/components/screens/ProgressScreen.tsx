@@ -64,15 +64,15 @@ export default function ProgressScreen({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3.5">
       <div>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           <GlassStatCard label="Week %" value={`${weeklyCompletionPercent}%`} />
           <GlassStatCard label="Sessions" value={completedWeek} />
           <GlassStatCard label="Calf days" value={calfWeek} />
           <GlassStatCard label="Streak" value={`${streak}d`} />
         </div>
-        <p className="text-muted mt-2 px-0.5 text-[0.72rem] leading-snug">
+        <p className="text-muted mt-1.5 px-0.5 text-[0.72rem] leading-snug">
           Summary tiles update from your training log. Swipe left on history rows to delete an entry.
         </p>
       </div>
@@ -80,7 +80,7 @@ export default function ProgressScreen({
       <GlassCard>
         <p className="text-primary text-[0.95rem] font-semibold tracking-[-0.02em]">Log bodyweight</p>
         <p className="text-secondary mt-1 text-[0.82rem]">Saved locally on this device</p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-2.5 flex gap-2">
           <GlassTextInput
             inputMode="decimal"
             className="flex-1"
@@ -97,7 +97,7 @@ export default function ProgressScreen({
       <GlassCard>
         <p className="text-primary text-[0.95rem] font-semibold tracking-[-0.02em]">Log strength</p>
         <p className="text-secondary mt-1 text-[0.82rem]">Bodyweight + lift + weight (same entry)</p>
-        <div className="mt-3 space-y-2.5">
+        <div className="mt-2.5 space-y-2">
           <GlassTextInput
             inputMode="decimal"
             placeholder="Bodyweight (kg)"

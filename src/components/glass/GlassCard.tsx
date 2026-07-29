@@ -5,9 +5,9 @@ type Padding = "none" | "sm" | "md" | "lg";
 
 const paddings: Record<Padding, string> = {
   none: "",
-  sm: "p-4",
-  md: "p-6",
-  lg: "p-7",
+  sm: "p-3.5",
+  md: "p-5",
+  lg: "p-6",
 };
 
 /** Layered depth: default card vs inset tray for nested content */
@@ -42,7 +42,7 @@ export default function GlassCard({
       className={cn(
         /* relative + z-0 keeps child buttons above decorative layers */
         "text-primary relative z-0 glass-inner-shine",
-        featured ? "glass-surface-strong rounded-[2.1rem]" : "glass-surface rounded-[1.75rem]",
+        featured ? "glass-surface-strong rounded-[1.8rem]" : "glass-surface rounded-[1.45rem]",
         layer !== "default" && layers[layer],
         paddings[padding],
         className

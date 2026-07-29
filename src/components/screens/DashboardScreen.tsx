@@ -1234,7 +1234,7 @@ export default function DashboardScreen({
 
         {isWorkoutStarted ? (
           <>
-            <section className="border-b border-white/8 px-4 pb-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
+            <section className="border-b border-white/8 px-3.5 pb-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-4 text-white">
                   <p className="text-[1rem] font-semibold tracking-[-0.04em] text-white">{formatElapsedTime(elapsedSeconds)}</p>
@@ -1252,8 +1252,8 @@ export default function DashboardScreen({
             </section>
 
             <section className="overflow-hidden bg-transparent">
-              <div className="px-4 pb-4 pt-3">
-                <div className="flex items-start justify-between gap-4">
+              <div className="px-3.5 pb-3.5 pt-2.5">
+                <div className="flex items-start justify-between gap-3.5">
                   <div className="min-w-0">
                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[#7b8491]">
                       Session live
@@ -1265,13 +1265,13 @@ export default function DashboardScreen({
                       {activePlanDay?.focus ?? todayWorkout.focus}
                     </p>
                   </div>
-                  <div className="shrink-0 rounded-[1.7rem] border border-white/8 bg-white/[0.03] px-4 py-3 text-right">
+                  <div className="shrink-0 rounded-[1.45rem] border border-white/8 bg-white/[0.03] px-3.5 py-2.5 text-right">
                     <p className="text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-[#7b8491]">Logged</p>
                     <p className="mt-1 text-[1rem] font-semibold tracking-[-0.03em] text-white">{currentDayLoggedSets}/{totalPlannedSets}</p>
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[0.78rem] font-medium tracking-[-0.01em] text-[#b9c1cc]">
+                <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[0.78rem] font-medium tracking-[-0.01em] text-[#b9c1cc]">
                   <span className="rounded-full border border-white/8 bg-white/[0.04] px-3 py-1.5">{trainingDaysCircleValue}</span>
                   <span className="rounded-full border border-white/6 bg-[#0f1218] px-3 py-1.5">
                     Exercise {currentExerciseIndex + 1}/{sessionExercises.length}
@@ -1296,7 +1296,7 @@ export default function DashboardScreen({
           </>
         ) : (
           <>
-            <section className="border-b border-white/8 px-4 pb-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
+            <section className="border-b border-white/8 px-3.5 pb-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex shrink-0 gap-1">
@@ -1324,14 +1324,14 @@ export default function DashboardScreen({
               </div>
             </section>
 
-            <section className="space-y-5 px-4 pb-4 pt-5">
-              <div className="rounded-[1.7rem] border border-white/7 bg-[#14161b] p-5 shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
-                <div className="flex items-start justify-between gap-4">
+            <section className="space-y-4 px-3.5 pb-3.5 pt-4">
+              <div className="rounded-[1.45rem] border border-white/7 bg-[#14161b] px-4 py-4 shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
+                <div className="flex items-start justify-between gap-3.5">
                   <div className="min-w-0">
                     <p className="text-[1.38rem] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
                       Weekly drive
                     </p>
-                    <p className="mt-2 max-w-[28ch] text-[0.94rem] leading-[1.45] tracking-[-0.01em] text-[#a2aab7]">
+                    <p className="mt-1.5 max-w-[28ch] text-[0.94rem] leading-[1.45] tracking-[-0.01em] text-[#a2aab7]">
                       {completedWorkoutDays} day{completedWorkoutDays === 1 ? "" : "s"} banked, {remainingWorkoutDays} left in this split.
                     </p>
                   </div>
@@ -1345,11 +1345,11 @@ export default function DashboardScreen({
                   </button>
                 </div>
 
-                <p className="mt-3 max-w-[34ch] text-[0.88rem] leading-[1.45] tracking-[-0.01em] text-[#808996]">
+                <p className="mt-2.5 max-w-[34ch] text-[0.88rem] leading-[1.45] tracking-[-0.01em] text-[#808996]">
                   {overviewSummary}
                 </p>
 
-                <div className="mt-5 flex gap-2">
+                <div className="mt-4 flex gap-1.5">
                   {workoutPlan.map((day, index) => {
                     const isSelected = day.id === overviewDay.id;
                     const isComplete = dayCompletion[index] ?? false;
@@ -1376,7 +1376,7 @@ export default function DashboardScreen({
                 </div>
               </div>
 
-              <div className="space-y-4">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-3 px-1">
                   <button
                     type="button"
@@ -1453,7 +1453,7 @@ export default function DashboardScreen({
 
               <div
                 ref={overviewTrackRef}
-                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {workoutPlan.map((day, index) => {
                   const heroActive = day.id === overviewDay.id;
@@ -1501,8 +1501,8 @@ export default function DashboardScreen({
                 })}
               </div>
 
-              <div className="rounded-[1.75rem] border border-white/7 bg-[#17191f] p-4 shadow-[0_18px_42px_rgba(0,0,0,0.24)]">
-                <div className="flex items-center justify-between gap-4">
+              <div className="rounded-[1.45rem] border border-white/7 bg-[#17191f] p-3.5 shadow-[0_18px_42px_rgba(0,0,0,0.24)]">
+                <div className="flex items-center justify-between gap-3.5">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[1.32rem] font-semibold tracking-[-0.04em] text-white">
                       {getDayDisplayName(overviewDay.name)}
@@ -1531,8 +1531,8 @@ export default function DashboardScreen({
                 </div>
               </div>
 
-              <div className="overflow-hidden rounded-[1.55rem] border border-white/7 bg-[#14161a] shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
-                <div className="grid grid-cols-3 divide-x divide-white/8 px-2 py-6">
+              <div className="overflow-hidden rounded-[1.35rem] border border-white/7 bg-[#14161a] shadow-[0_18px_42px_rgba(0,0,0,0.22)]">
+                <div className="grid grid-cols-3 divide-x divide-white/8 px-2 py-4">
                   <div className="text-center">
                     <p className="text-[1.9rem] font-semibold tracking-[-0.055em] text-white">{overviewDay.exercises.length}</p>
                     <p className="mt-2 text-[0.82rem] font-medium text-white/43">Exercises</p>
@@ -1548,11 +1548,11 @@ export default function DashboardScreen({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setSheetMode("library")}
-                  className="flex min-h-[10.5rem] flex-col items-start justify-between rounded-[1.45rem] border border-white/6 bg-[#15171b] p-5 text-left transition-transform active:scale-[0.985]"
+                  className="flex min-h-[9.75rem] flex-col items-start justify-between rounded-[1.25rem] border border-white/6 bg-[#15171b] p-4 text-left transition-transform active:scale-[0.985]"
                 >
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-[0.9rem] bg-white/[0.055] text-white/72">
                     <LibraryGlyph className="h-6 w-6" />
@@ -1565,7 +1565,7 @@ export default function DashboardScreen({
                 <button
                   type="button"
                   onClick={() => openWorkoutBuilder()}
-                  className="flex min-h-[10.5rem] flex-col items-start justify-between rounded-[1.45rem] border border-white/6 bg-[#15171b] p-5 text-left transition-transform active:scale-[0.985]"
+                  className="flex min-h-[9.75rem] flex-col items-start justify-between rounded-[1.25rem] border border-white/6 bg-[#15171b] p-4 text-left transition-transform active:scale-[0.985]"
                 >
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-[0.9rem] bg-white/[0.055] text-white/72">
                     <BuilderGlyph className="h-6 w-6" />
@@ -1577,7 +1577,7 @@ export default function DashboardScreen({
                 </button>
               </div>
 
-              <section className="pt-2">
+              <section className="pt-1.5">
                 <div className="flex items-end justify-between gap-4 px-1">
                   <div>
                     <h2 className="text-[1.75rem] font-semibold tracking-[-0.05em] text-white">On demand</h2>
@@ -1589,7 +1589,7 @@ export default function DashboardScreen({
                   </button>
                 </div>
 
-                <div className="mt-5 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {["Mobility", "Recovery", "Warm up", "Favorites"].map((category, index) => (
                     <button
                       key={category}
@@ -1599,7 +1599,7 @@ export default function DashboardScreen({
                         setSelectedDemandId(session.id);
                       }}
                       className={cn(
-                        "shrink-0 rounded-full px-4 py-2 text-[0.85rem] font-medium tracking-[-0.02em]",
+                        "shrink-0 rounded-full px-3.5 py-1.5 text-[0.85rem] font-medium tracking-[-0.02em]",
                         selectedDemandSession.category === category ? "bg-white/[0.13] text-white" : "bg-white/[0.055] text-white/64"
                       )}
                     >
@@ -1608,7 +1608,7 @@ export default function DashboardScreen({
                   ))}
                 </div>
 
-                <div className="mt-4 space-y-3">
+                <div className="mt-3.5 space-y-2.5">
                   {ON_DEMAND_SESSIONS.map((session) => {
                     const isSelected = session.id === selectedDemandSession.id;
 
@@ -1621,10 +1621,10 @@ export default function DashboardScreen({
                           setSheetMode("demand");
                         }}
                         className={cn(
-                          "flex w-full items-center justify-between gap-4 rounded-[1.35rem] border px-5 py-5 text-left transition-transform active:scale-[0.99]",
+                          "flex w-full items-center justify-between gap-3.5 rounded-[1.15rem] border px-4 py-4 text-left transition-transform active:scale-[0.99]",
                           isSelected
-                            ? "min-h-[8.9rem] border-[var(--gold-primary)]/18 bg-[#18314d]"
-                            : "min-h-[7.8rem] border-white/5 bg-[#14161a]"
+                            ? "min-h-[7.75rem] border-[var(--gold-primary)]/18 bg-[#18314d]"
+                            : "min-h-[6.9rem] border-white/5 bg-[#14161a]"
                         )}
                       >
                         <span className="min-w-0">

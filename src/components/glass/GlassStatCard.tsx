@@ -18,7 +18,7 @@ export default function GlassStatCard({
   return (
     <div
       className={cn(
-        "glass-surface glass-inner-shine rounded-[1.2rem] border border-[color:var(--glass-border)] bg-[color:var(--surface)]/95 p-3.5",
+        "glass-surface glass-inner-shine rounded-[1.05rem] border border-[color:var(--glass-border)] bg-[color:var(--surface)]/95 p-3",
         className
       )}
     >
