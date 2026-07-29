@@ -1,4 +1,5 @@
 import { seedData } from "@/data/seed";
+import { normalizeLegacyWorkoutPlan } from "@/lib/workoutPlan";
 import { AppData } from "@/types/fitness";
 
 const STORAGE_KEY = "fitness-tracker-v1";
@@ -15,7 +16,7 @@ export function loadAppData(): AppData {
   try {
     const parsed = JSON.parse(raw) as Partial<AppData>;
     return {
-      workoutPlan: parsed.workoutPlan ?? seedData.workoutPlan,
+      workoutPlan: normalizeLegacyWorkoutPlan(parsed.workoutPlan ?? seedData.workoutPlan),
       workoutLogs: parsed.workoutLogs ?? [],
       progressEntries: parsed.progressEntries ?? [],
       bodyweightEntries: parsed.bodyweightEntries ?? [],

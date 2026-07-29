@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -79,12 +79,17 @@ describe("screen components", () => {
 
     render(<PlanScreen workoutPlan={seedWorkoutPlan} />);
 
-    expect(screen.getAllByText("Straight Arm Pulldown").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Incline Dumbbell Press").length).toBeGreaterThan(0);
     expect(screen.getByText("Program types")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Push Pull Legs/i }));
+    const pushPullLegsButton = screen.getByRole("button", { name: /Push Pull Legs/i });
+    const grodSplitButton = screen.getByRole("button", { name: /GrOd Split/i });
 
-    expect(screen.getByText("Preview mode")).toBeInTheDocument();
+    await user.click(pushPullLegsButton);
+
+    expect(screen.getByText("Push Pull Legs week")).toBeInTheDocument();
+    expect(within(pushPullLegsButton).getByText("Current plan")).toBeInTheDocument();
+    expect(within(grodSplitButton).getByText("Preview")).toBeInTheDocument();
     expect(screen.getByText("Day 1 - Push")).toBeInTheDocument();
 
     await user.type(screen.getByLabelText("Search exercises"), "triceps");
@@ -137,6 +142,7 @@ describe("screen components", () => {
   it("renders the home dashboard and starts the active workout", async () => {
     const user = userEvent.setup();
     const onStartWorkout = vi.fn();
+    const onOpenTrainingDays = vi.fn();
 
     render(
       <HomeDashboardScreen
@@ -146,9 +152,9 @@ describe("screen components", () => {
         bodyweightHistory={previewBodyweightEntries}
         nutritionEntries={previewNutritionEntries}
         completedWeek={0}
-        weeklyCompletionPercent={0}
         onStartWorkout={onStartWorkout}
         onOpenProgram={vi.fn()}
+        onOpenTrainingDays={onOpenTrainingDays}
         onOpenProgress={vi.fn()}
         onOpenNutrition={vi.fn()}
         onLogBodyweight={vi.fn()}
@@ -160,6 +166,9 @@ describe("screen components", () => {
 
     await user.click(screen.getByRole("button", { name: "Start Day 1" }));
     expect(onStartWorkout).toHaveBeenCalledWith(seedWorkoutPlan[0].id);
+
+    await user.click(screen.getByRole("button", { name: /Training days/i }));
+    expect(onOpenTrainingDays).toHaveBeenCalledTimes(1);
   });
 
   it("navigates through the more screen menu", async () => {
@@ -231,6 +240,30 @@ describe("screen components", () => {
 
     await user.click(screen.getByText("Exercise library"));
     expect(await screen.findByPlaceholderText("Search movements or muscle groups")).toBeInTheDocument();
+  });
+
+  it("opens training day selection from the workout header", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DashboardScreen
+        todayWorkout={seedWorkoutPlan[0]}
+        workoutPlan={seedWorkoutPlan}
+        workoutLogs={previewWorkoutLogs}
+        completedWeek={1}
+        weeklyCompletionPercent={20}
+        latestBodyweight={previewBodyweightEntries[0].weight}
+        calfWeek={1}
+        streak={3}
+        weakStatus={getWeakPointStatus(seedWorkoutPlan, previewWorkoutLogs)}
+        onSaveWorkout={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open training days" }));
+
+    expect(await screen.findByText("This week")).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "Training days" })).toBeInTheDocument();
   });
 
   it("shows the reset exercises inside the on-demand session flow", async () => {

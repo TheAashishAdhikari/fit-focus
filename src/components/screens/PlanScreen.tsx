@@ -16,7 +16,6 @@ interface ProgramTemplate {
   name: string;
   cadence: string;
   summary: string;
-  status: "active" | "preview";
   prompt: string;
   focus: string[];
   days: WorkoutDay[];
@@ -200,7 +199,6 @@ function buildProgramLibrary(workoutPlan: WorkoutDay[]): ProgramTemplate[] {
       name: "GrOd Split",
       cadence: `${workoutPlan.length || 5}-day performance cycle`,
       summary: "Your current tracked split with back detail, upper chest, calves, and core baked into the week.",
-      status: "active",
       prompt: "Show me the best back day options in this split",
       focus: grodFocus.slice(0, 4),
       days: workoutPlan,
@@ -210,7 +208,6 @@ function buildProgramLibrary(workoutPlan: WorkoutDay[]): ProgramTemplate[] {
       name: "Push Pull Legs",
       cadence: "6-day rotation",
       summary: "Classic volume split when you want repeat exposure for chest, back, and legs across the week.",
-      status: "preview",
       prompt: "Build me a pull day with lats, rhomboids, and biceps",
       focus: ["upper chest", "lats", "calves", "side delts"],
       days: PUSH_PULL_LEGS_TEMPLATE,
@@ -220,7 +217,6 @@ function buildProgramLibrary(workoutPlan: WorkoutDay[]): ProgramTemplate[] {
       name: "Bro Split",
       cadence: "5-day body-part week",
       summary: "Dedicated sessions for each muscle group with room for extra pump work and weak-point accessories.",
-      status: "preview",
       prompt: "I want a chest day with upper chest and triceps",
       focus: ["upper chest", "lower lats", "side delts", "arms"],
       days: BRO_SPLIT_TEMPLATE,
@@ -230,7 +226,6 @@ function buildProgramLibrary(workoutPlan: WorkoutDay[]): ProgramTemplate[] {
       name: "Upper Lower",
       cadence: "4-day repeatable block",
       summary: "Balanced strength and hypertrophy structure if you want fewer gym days without losing frequency.",
-      status: "preview",
       prompt: "Show me a lower day with calves and hamstrings",
       focus: ["upper chest", "rhomboids", "hamstrings", "calves"],
       days: UPPER_LOWER_TEMPLATE,
@@ -305,10 +300,10 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
             Program hub
           </p>
           <h2 className="mt-2.5 text-[1.55rem] font-semibold tracking-[-0.045em] text-white">
-            Browse program types, then search the exact exercises you want.
+            Pick the program you want to follow, then search the exact exercises you want.
           </h2>
           <p className="mt-1.5 max-w-[34rem] text-[0.94rem] leading-6 text-white/62">
-            Keep the active GrOd split for tracking, or preview alternatives like Push Pull Legs and Bro Split before you commit.
+            Switch between GrOd Split, Push Pull Legs, Bro Split, and Upper Lower to compare day structure, focus areas, and exercise mix.
           </p>
 
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
@@ -359,10 +354,10 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
           </span>
         </div>
 
-        {programLibrary.map((program) => {
-          const selected = program.id === selectedProgram.id;
+          {programLibrary.map((program) => {
+            const selected = program.id === selectedProgram.id;
 
-          return (
+            return (
             <button
               key={program.id}
               type="button"
@@ -384,8 +379,8 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-[1.08rem] font-semibold tracking-[-0.03em] text-white">{program.name}</h3>
-                      <GlassBadge variant={program.status === "active" ? "accent" : "neutral"}>
-                        {program.status === "active" ? "Current plan" : "Preview"}
+                      <GlassBadge variant={selected ? "accent" : "neutral"}>
+                        {selected ? "Current plan" : "Preview"}
                       </GlassBadge>
                     </div>
                     <p className="mt-1 text-[0.82rem] font-medium uppercase tracking-[0.16em] text-white/34">
@@ -418,17 +413,6 @@ export default function PlanScreen({ workoutPlan }: PlanScreenProps) {
           );
         })}
       </section>
-
-      {selectedProgram.status === "preview" && (
-        <GlassCard className="bg-[rgba(26,14,18,0.96)]">
-          <p className="text-[0.76rem] font-semibold uppercase tracking-[0.16em] text-[var(--gold-bright)]">
-            Preview mode
-          </p>
-          <p className="mt-2 text-[0.92rem] leading-6 text-white/64">
-            Tracking still stays on your current GrOd split. Use this template to compare day structure and exercise choices before changing your real program later.
-          </p>
-        </GlassCard>
-      )}
 
       <section className="space-y-2.5">
         <div className="flex items-end justify-between gap-3 px-1">

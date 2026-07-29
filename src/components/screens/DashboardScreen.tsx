@@ -1316,10 +1316,11 @@ export default function DashboardScreen({
                 <button
                   type="button"
                   onClick={() => setSheetMode("training")}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-white transition-transform active:scale-[0.97]"
+                  className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 text-white transition-transform active:scale-[0.97]"
                   aria-label="Open training days"
                 >
-                  <MenuGlyph className="h-5 w-5 text-white/86" />
+                  <span className="text-[0.82rem] font-semibold tracking-[-0.02em] text-white/84">Days</span>
+                  <MenuGlyph className="h-4 w-4 text-white/72" />
                 </button>
               </div>
             </section>

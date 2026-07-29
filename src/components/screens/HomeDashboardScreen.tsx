@@ -4,13 +4,11 @@ import { useMemo, useState } from "react";
 import {
   Award,
   CalendarDays,
-  Check,
   ChevronRight,
   Flame,
   Footprints,
   Scale,
 } from "lucide-react";
-import { cn } from "@/lib/cn";
 import ExerciseTypeArtwork from "@/components/screens/workout/ExerciseTypeArtwork";
 import type { BodyweightEntry, NutritionEntry, WorkoutDay, WorkoutLog } from "@/types/fitness";
 
@@ -21,9 +19,9 @@ interface HomeDashboardScreenProps {
   bodyweightHistory: BodyweightEntry[];
   nutritionEntries: NutritionEntry[];
   completedWeek: number;
-  weeklyCompletionPercent: number;
   onStartWorkout: (dayId: string) => void;
   onOpenProgram: () => void;
+  onOpenTrainingDays: () => void;
   onOpenProgress: () => void;
   onOpenNutrition: () => void;
   onLogBodyweight: (weight: number) => void;
@@ -80,21 +78,6 @@ function TrainingHeroArt({ name, badge }: { name: string; badge: string }) {
   );
 }
 
-function ProgressNode({ complete, current, rest }: { complete?: boolean; current?: boolean; rest?: boolean }) {
-  return (
-    <div
-      className={cn(
-        "relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[0.72rem]",
-        complete && "border-[var(--gold-primary)] bg-[var(--gold-primary)]/18 text-[var(--gold-bright)]",
-        current && !complete && "border-white/14 bg-white/[0.09] text-white",
-        !complete && !current && "border-white/7 bg-[#202228] text-white/24"
-      )}
-    >
-      {complete ? <Check className="h-4 w-4" strokeWidth={2.4} /> : rest ? <span className="text-[0.78rem]">Z</span> : null}
-    </div>
-  );
-}
-
 export default function HomeDashboardScreen({
   displayName,
   workoutPlan,
@@ -102,9 +85,9 @@ export default function HomeDashboardScreen({
   bodyweightHistory,
   nutritionEntries,
   completedWeek,
-  weeklyCompletionPercent,
   onStartWorkout,
   onOpenProgram,
+  onOpenTrainingDays,
   onOpenProgress,
   onOpenNutrition,
   onLogBodyweight,
@@ -199,38 +182,20 @@ export default function HomeDashboardScreen({
           )}
         </section>
 
-        <button
-          type="button"
-          onClick={onOpenProgram}
-          className="flex w-full items-center gap-3 rounded-[1.25rem] border border-[var(--gold-primary)]/8 bg-[#18150f] px-4 py-3.5 text-left transition-transform active:scale-[0.992] focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
-        >
-          <span className="text-[1.05rem] font-semibold text-white">
-            W1 <span className="sr-only">{weeklyCompletionPercent}% complete</span>
-          </span>
-          <span className="relative flex min-w-0 flex-1 items-center justify-between">
-            <span className="absolute left-3 right-3 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/[0.055]" />
-            {Array.from({ length: 7 }, (_, index) => (
-              <ProgressNode
-                key={index}
-                complete={index < completedWeek}
-                current={index === Math.min(completedWeek, 6)}
-                rest={index === 2 || index === 6}
-              />
-            ))}
-          </span>
-          <ChevronRight className="h-5 w-5 shrink-0 text-white/72" />
-        </button>
-
         <section>
           <div className="mb-2.5 flex items-center justify-between px-0.5">
             <h2 className="text-[1.55rem] font-semibold tracking-[-0.045em] text-white">Workouts</h2>
-            <button type="button" onClick={onOpenProgram} className="inline-flex items-center gap-1 text-[0.92rem] font-semibold text-white/48">
-              Schedule <ChevronRight className="h-4.5 w-4.5" />
+            <button
+              type="button"
+              onClick={onOpenTrainingDays}
+              className="inline-flex items-center gap-1 text-[0.92rem] font-semibold text-white/48"
+            >
+              Training days <ChevronRight className="h-4.5 w-4.5" />
             </button>
           </div>
           <button
             type="button"
-            onClick={todayLog ? onOpenProgress : () => activeDay && onStartWorkout(activeDay.id)}
+            onClick={onOpenTrainingDays}
             className="flex w-full items-center gap-3.5 overflow-hidden rounded-[1.05rem] bg-[#17191d] p-2 pr-3.5 text-left transition-transform active:scale-[0.992]"
           >
             <span className="flex h-[4.35rem] w-[4.35rem] shrink-0 items-center justify-center rounded-[0.8rem] bg-white/[0.045]">
@@ -241,7 +206,7 @@ export default function HomeDashboardScreen({
                 {todayLog ? todayLog.dayName : "Nothing on the schedule"}
               </span>
               <span className="mt-1 block text-[0.79rem] font-medium text-white/42">
-                {todayLog ? "Workout saved for today" : "Choose a training day when you are ready."}
+                {todayLog ? "Open Workout to switch or resume your day." : "Choose a training day from the Workout page."}
               </span>
             </span>
             <ChevronRight className="h-5 w-5 text-white/38" />

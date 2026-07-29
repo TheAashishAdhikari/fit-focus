@@ -2,6 +2,7 @@
 
 import { seedWorkoutPlan } from "@/data/seed";
 import { supabase } from "@/lib/supabaseClient";
+import { normalizeLegacyWorkoutPlan } from "@/lib/workoutPlan";
 import { AppData, BodyweightEntry, LoggedExercise, NutritionEntry, ProgressEntry, SaveWorkoutPayload, WorkoutDay, WorkoutLog } from "@/types/fitness";
 
 function requireSupabase() {
@@ -120,7 +121,7 @@ export async function fetchAppData(userId: string): Promise<AppData> {
   if (dayErr) throw dayErr;
   if (exErr) throw exErr;
 
-  const workoutPlan = rowsToWorkoutPlan(dayRows ?? [], exerciseRows ?? []);
+  const workoutPlan = normalizeLegacyWorkoutPlan(rowsToWorkoutPlan(dayRows ?? [], exerciseRows ?? []));
   const planById = new Map(workoutPlan.map((day) => [day.id, day]));
 
   const { data: sessions, error: sessionErr } = await client

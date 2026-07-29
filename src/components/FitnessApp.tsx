@@ -342,7 +342,6 @@ export default function FitnessApp() {
             bodyweightHistory={activeBodyweightHistory}
             nutritionEntries={activeNutritionEntries}
             completedWeek={activeCompletedWeek}
-            weeklyCompletionPercent={activeWeeklyWorkoutCompletion.percent}
             onStartWorkout={(dayId) => {
               runViewTransition(() => {
                 setWorkoutDayId(dayId);
@@ -350,6 +349,7 @@ export default function FitnessApp() {
               });
             }}
             onOpenProgram={() => changeTab("plan")}
+            onOpenTrainingDays={() => changeTab("workout")}
             onOpenProgress={() => changeTab("progress")}
             onOpenNutrition={() => changeTab("nutrition")}
             onLogBodyweight={handleLogBodyweight}

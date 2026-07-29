@@ -6,13 +6,12 @@ import PreviewTabBar from "@/components/navigation/PreviewTabBar";
 import HomeDashboardScreen from "@/components/screens/HomeDashboardScreen";
 import { previewWorkoutPlan } from "@/data/preview";
 import { usePreviewAppData } from "@/hooks/usePreviewAppData";
-import { getCompletedThisWeek, getWeeklyWorkoutCompletion } from "@/lib/fitness";
+import { getCompletedThisWeek } from "@/lib/fitness";
 
 export default function DashboardPreviewPage() {
   const router = useRouter();
   const { state, logBodyweight } = usePreviewAppData();
   const completedWeek = getCompletedThisWeek(state.workoutLogs);
-  const weeklyCompletionPercent = getWeeklyWorkoutCompletion(state.workoutLogs, previewWorkoutPlan.length).percent;
 
   return (
     <div className="dark">
@@ -28,9 +27,9 @@ export default function DashboardPreviewPage() {
           bodyweightHistory={state.bodyweightEntries}
           nutritionEntries={state.nutritionEntries}
           completedWeek={completedWeek}
-          weeklyCompletionPercent={weeklyCompletionPercent}
           onStartWorkout={(dayId) => router.push(`/preview/workout?day=${encodeURIComponent(dayId)}`)}
           onOpenProgram={() => router.push("/preview/program")}
+          onOpenTrainingDays={() => router.push("/preview/workout")}
           onOpenProgress={() => router.push("/preview/progress")}
           onOpenNutrition={() => router.push("/preview/nutrition")}
           onLogBodyweight={logBodyweight}
