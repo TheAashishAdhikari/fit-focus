@@ -338,16 +338,46 @@ export async function saveProgressEntryDb(userId: string, payload: Omit<Progress
   if (error) throw error;
 }
 
-export async function saveNutritionEntryDb(userId: string, payload: Omit<NutritionEntry, "id" | "date">) {
+export async function saveNutritionEntryDb(userId: string, payload: Omit<NutritionEntry, "id">) {
   const client = requireSupabase();
-  const { error } = await client.from("nutrition_entries").insert({
-    user_id: userId,
-    recorded_at: new Date().toISOString(),
+  const entryDate = new Date(payload.date);
+  const dayStart = new Date(entryDate);
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const dayEnd = new Date(dayStart);
+  dayEnd.setUTCDate(dayEnd.getUTCDate() + 1);
+
+  const { data: existing, error: existingErr } = await client
+    .from("nutrition_entries")
+    .select("id")
+    .eq("user_id", userId)
+    .gte("recorded_at", dayStart.toISOString())
+    .lt("recorded_at", dayEnd.toISOString())
+    .order("recorded_at", { ascending: false })
+    .limit(1);
+  if (existingErr) throw existingErr;
+
+  const nextPayload = {
+    recorded_at: payload.date,
     bodyweight: payload.bodyweight ?? null,
     protein_target: payload.proteinTarget,
     protein_actual: payload.proteinActual,
     meals_completed: payload.mealsCompleted,
     water_liters: payload.waterLiters,
+  };
+
+  if (existing && existing.length > 0) {
+    const { error } = await client
+      .from("nutrition_entries")
+      .update(nextPayload)
+      .eq("id", existing[0].id)
+      .eq("user_id", userId);
+    if (error) throw error;
+    return;
+  }
+
+  const { error } = await client.from("nutrition_entries").insert({
+    user_id: userId,
+    ...nextPayload,
   });
   if (error) throw error;
 }

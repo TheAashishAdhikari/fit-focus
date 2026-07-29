@@ -11,6 +11,7 @@ import {
   Scale,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import ExerciseTypeArtwork from "@/components/screens/workout/ExerciseTypeArtwork";
 import type { BodyweightEntry, NutritionEntry, WorkoutDay, WorkoutLog } from "@/types/fitness";
 
 interface HomeDashboardScreenProps {
@@ -66,26 +67,15 @@ function isSameLocalDay(value: string, target: Date): boolean {
   );
 }
 
-function TrainingHeroArt() {
+function TrainingHeroArt({ name, badge }: { name: string; badge: string }) {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
-      <div className="absolute inset-0 bg-[radial-gradient(85%_68%_at_58%_30%,rgba(115,84,37,0.48),transparent_68%),linear-gradient(145deg,#201b13_0%,#0d0b08_58%,#050403_100%)]" />
-      <div className="absolute -left-8 top-8 h-[23rem] w-16 rotate-[7deg] rounded-full bg-[#0b0f14] shadow-[inset_0_0_0_3px_rgba(255,255,255,0.035)]" />
-      <div className="absolute right-7 top-0 h-[19rem] w-10 -rotate-[8deg] rounded-full bg-[#0b0e12] shadow-[inset_0_0_0_3px_rgba(255,255,255,0.04)]" />
-      <div className="absolute left-[15%] right-[8%] top-[20%] h-3 rotate-[-3deg] rounded-full bg-[#2c333d] shadow-[0_3px_8px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]" />
-      <div className="absolute left-[4%] top-[13%] h-24 w-24 rounded-full border-[13px] border-[#181d23] bg-[#080a0d] shadow-[0_10px_28px_rgba(0,0,0,0.6),inset_0_0_0_2px_rgba(255,255,255,0.05)]" />
-      <div className="absolute right-[2%] top-[11%] h-28 w-28 rounded-full border-[15px] border-[#171c22] bg-[#07090c] shadow-[0_10px_28px_rgba(0,0,0,0.62),inset_0_0_0_2px_rgba(255,255,255,0.05)]" />
-
-      <div className="absolute left-[46%] top-[24%] h-14 w-14 rounded-full bg-[#202832] shadow-[inset_-8px_-8px_18px_rgba(0,0,0,0.36)]" />
-      <div className="absolute left-[39%] top-[35%] h-40 w-24 -rotate-[8deg] rounded-[44%_44%_32%_32%] bg-[linear-gradient(145deg,#232b35,#11161d_72%)] shadow-[0_22px_30px_rgba(0,0,0,0.5)]" />
-      <div className="absolute left-[21%] top-[38%] h-9 w-32 rotate-[-16deg] rounded-full bg-[#1a2028] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" />
-      <div className="absolute right-[13%] top-[34%] h-9 w-32 rotate-[18deg] rounded-full bg-[#1a2028] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" />
-      <div className="absolute left-[38%] top-[65%] h-28 w-10 rotate-[19deg] rounded-full bg-[#141a21]" />
-      <div className="absolute right-[33%] top-[64%] h-28 w-10 -rotate-[16deg] rounded-full bg-[#141a21]" />
-      <div className="absolute left-[26%] right-[17%] top-[71%] h-5 -rotate-[3deg] rounded-full bg-[#0c1015] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]" />
-
-      <div className="absolute inset-x-0 bottom-0 h-[64%] bg-[linear-gradient(180deg,transparent_0%,rgba(5,7,10,0.34)_28%,rgba(4,5,7,0.94)_100%)]" />
-      <div className="absolute inset-0 opacity-25 [background-image:linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] [background-size:38px_38px]" />
+      <ExerciseTypeArtwork name={name} badge={badge} variant="hero" className="h-full w-full" />
+      <div className="absolute inset-0 bg-[radial-gradient(88%_64%_at_82%_12%,rgba(var(--accent-rgb),0.18),transparent_54%),radial-gradient(72%_72%_at_18%_20%,rgba(255,255,255,0.03),transparent_52%)]" />
+      <div className="absolute left-[7%] top-[10%] h-16 w-16 rounded-full border border-white/7 bg-white/[0.02]" />
+      <div className="absolute right-[12%] top-[18%] h-[12rem] w-px bg-white/[0.06]" />
+      <div className="absolute inset-0 opacity-35 [background-image:linear-gradient(rgba(255,255,255,0.024)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.024)_1px,transparent_1px)] [background-size:40px_40px]" />
+      <div className="absolute inset-x-0 bottom-0 h-[66%] bg-[linear-gradient(180deg,transparent_0%,rgba(6,6,8,0.22)_28%,rgba(4,4,6,0.94)_100%)]" />
     </div>
   );
 }
@@ -123,12 +113,14 @@ export default function HomeDashboardScreen({
   const [weightDraft, setWeightDraft] = useState("");
   const now = useMemo(() => new Date(), []);
   const activeDay = workoutPlan[Math.min(completedWeek, Math.max(workoutPlan.length - 1, 0))] ?? workoutPlan[0];
+  const activeDayIndex = activeDay ? Math.max(workoutPlan.findIndex((day) => day.id === activeDay.id), 0) : 0;
   const latestWeight = bodyweightHistory[0];
   const todayLog = workoutLogs.find((log) => isSameLocalDay(log.date, now));
   const todayNutrition = nutritionEntries.find((entry) => isSameLocalDay(entry.date, now));
   const loggedCalories = (todayNutrition?.mealsCompleted ?? 0) * 520;
   const activeMinutes = activeDay ? estimatedMinutes(activeDay) : 45;
   const activeSets = activeDay?.exercises.reduce((total, exercise) => total + exercise.sets, 0) ?? 0;
+  const activeHeroName = activeDay?.exercises[0]?.name ?? (activeDay ? dayTitle(activeDay.name) : "Training Day");
 
   function submitWeight() {
     const value = Number(weightDraft);
@@ -178,7 +170,7 @@ export default function HomeDashboardScreen({
 
           {activeDay && (
             <article className="relative h-[25.5rem] overflow-hidden rounded-[1.55rem] border border-white/10 bg-[#0d1117] shadow-[0_24px_64px_rgba(0,0,0,0.38)]">
-              <TrainingHeroArt />
+              <TrainingHeroArt name={activeHeroName} badge={`D${activeDayIndex + 1}`} />
               <div className="absolute right-5 top-5 flex h-[4.5rem] w-[4.5rem] flex-col items-center justify-center rounded-full border border-dashed border-white/68 bg-black/24 text-center">
                 <span className="text-[1rem] font-semibold leading-none text-[var(--gold-bright)]">{activeMinutes}</span>
                 <span className="mt-1 text-[0.65rem] font-semibold text-white">min</span>
@@ -197,7 +189,7 @@ export default function HomeDashboardScreen({
                   <button
                     type="button"
                     onClick={() => onStartWorkout(activeDay.id)}
-                    className="inline-flex h-[3.2rem] shrink-0 items-center justify-center rounded-[0.95rem] bg-[var(--gold-primary)] px-5 text-[0.98rem] font-semibold tracking-[-0.025em] text-[#171105] shadow-[0_10px_30px_rgba(214,174,93,0.24)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-bright)]"
+                    className="inline-flex h-[3.2rem] shrink-0 items-center justify-center rounded-[0.95rem] bg-[var(--gold-primary)] px-5 text-[0.98rem] font-semibold tracking-[-0.025em] text-[var(--accent-contrast)] shadow-[0_10px_30px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gold-bright)]"
                   >
                     {completedWeek > 0 ? "Resume" : "Start Day 1"}
                   </button>

@@ -76,7 +76,6 @@ interface NutritionPersistedState {
   days: Record<string, NutritionDayState>;
 }
 
-const TODAY_REFERENCE = new Date("2026-07-16T12:12:00");
 const PERSISTENCE_KEY = "fit-focus-nutrition-v3";
 
 const MACRO_PRESETS: MacroPreset[] = [
@@ -233,6 +232,22 @@ function cloneDate(value: Date) {
   return new Date(value.getTime());
 }
 
+function createTodayReference() {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  return today;
+}
+
+function buildNutritionStorageKey(scope: string) {
+  return `${PERSISTENCE_KEY}:${scope}`;
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "FF";
+  return parts.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+}
+
 function startOfDay(date: Date) {
   const next = cloneDate(date);
   next.setHours(0, 0, 0, 0);
@@ -302,10 +317,10 @@ function defaultDayState(): NutritionDayState {
   };
 }
 
-function readPersistedState(): NutritionPersistedState {
+function readPersistedState(storageKey: string): NutritionPersistedState {
   if (typeof window === "undefined") return { days: {} };
   try {
-    const raw = window.localStorage.getItem(PERSISTENCE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (!raw) return { days: {} };
     const parsed = JSON.parse(raw) as NutritionPersistedState;
     return parsed?.days ? parsed : { days: {} };
@@ -382,13 +397,16 @@ function NutritionOverlay({
           />
           <motion.div
             className={cn(
-              "relative z-10 flex max-h-[88dvh] w-full max-w-[29.125rem] flex-col rounded-t-[2.15rem] border border-white/8 bg-[#1b1c21] shadow-[0_-18px_48px_rgba(0,0,0,0.42)]",
+              "relative z-10 flex max-h-[88dvh] w-full max-w-[29.125rem] transform-gpu flex-col rounded-t-[2.15rem] border border-[var(--gold-primary)]/10 bg-[rgba(24,21,16,0.985)] shadow-[0_-24px_64px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(var(--accent-bright-rgb),0.07)] backdrop-blur-[30px]",
               panelClassName
             )}
-            initial={{ y: "105%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "105%" }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ y: 58, opacity: 0.72 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 44, opacity: 0 }}
+            transition={{
+              y: { type: "spring", stiffness: 320, damping: 34, mass: 0.9 },
+              opacity: { duration: 0.2 },
+            }}
           >
             <div className="pt-2">
               <div className="mx-auto h-[6px] w-24 rounded-full bg-white/18" aria-hidden />
@@ -507,19 +525,20 @@ function NutritionWeekDayButton({
     <button
       type="button"
       onClick={onSelect}
+      aria-label={formatHeaderDate(date)}
       className={cn(
-        "relative flex min-w-[4.85rem] flex-col items-center justify-center rounded-[1.2rem] px-3 py-4 text-center transition-transform active:scale-[0.98]",
-        selected ? "bg-[#211b12]" : "bg-[#0e0d0a]"
+        "relative flex min-w-0 flex-col items-center justify-center rounded-[1.15rem] px-1.5 py-3.5 text-center transition-transform active:scale-[0.98]",
+        selected ? "bg-[rgba(var(--accent-rgb),0.12)]" : "bg-[#100d0c]"
       )}
     >
-      <span className="text-[1.55rem] font-semibold tracking-[-0.05em] text-white/82">{date.getDate()}</span>
-      <span className="mt-2 text-[0.76rem] font-semibold uppercase tracking-[0.08em] text-white/56">
+      <span className="text-[0.67rem] font-semibold uppercase tracking-[0.18em] text-white/50">
         {formatWeekdayLong(date)}
       </span>
+      <span className="mt-2 text-[1.28rem] font-semibold tracking-[-0.045em] text-white/88">{date.getDate()}</span>
       {selected && (
         <>
-          <span className="absolute inset-0 rounded-[1.2rem] border-[3px] border-[var(--gold-primary)] shadow-[inset_0_0_0_1px_rgba(239,214,140,0.12)]" />
-          <span className="absolute -bottom-2 h-4 w-4 rounded-full border-[3px] border-[#080704] bg-[var(--gold-bright)]" />
+          <span className="absolute inset-0 rounded-[1.15rem] border-[2px] border-[var(--gold-primary)] shadow-[inset_0_0_0_1px_rgba(var(--accent-bright-rgb),0.14),0_10px_20px_rgba(var(--accent-rgb),0.16)]" />
+          <span className="absolute -bottom-1.5 h-3.5 w-3.5 rounded-full border-[2px] border-[#080704] bg-[var(--gold-bright)]" />
         </>
       )}
     </button>
@@ -569,7 +588,7 @@ function PrimaryActionButton({
       className={cn(
         "inline-flex min-h-[4rem] items-center justify-center rounded-[1.2rem] px-5 text-[1rem] font-semibold tracking-[-0.03em] transition-transform active:scale-[0.985]",
         variant === "primary"
-          ? "bg-[var(--gold-primary)] text-[#171105] shadow-[0_12px_30px_rgba(214,174,93,0.18)]"
+          ? "bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_12px_30px_rgba(var(--accent-rgb),0.22)]"
           : "border border-[var(--gold-primary)]/70 bg-[#0e0d0a] text-[var(--gold-bright)]"
       )}
     >
@@ -580,16 +599,20 @@ function PrimaryActionButton({
 
 function ToggleSwitch({
   checked,
+  label,
   onToggle,
 }: {
   checked: boolean;
+  label: string;
   onToggle: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onToggle}
-      aria-pressed={checked}
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
       className={cn(
         "relative inline-flex h-[3.2rem] w-[6.3rem] items-center rounded-full border px-[0.3rem] transition-colors",
         checked ? "border-[var(--gold-bright)]/70 bg-[var(--gold-primary)]" : "border-white/18 bg-[#14120e]"
@@ -621,7 +644,7 @@ function DualRange({
       <div className="relative h-10">
         <div className="absolute left-4 right-4 top-1/2 h-3 -translate-y-1/2 rounded-full bg-[#0f1218]" />
         <div
-          className="absolute top-1/2 h-3 -translate-y-1/2 rounded-full bg-[var(--gold-primary)] shadow-[0_0_18px_rgba(214,174,93,0.22)]"
+          className="absolute top-1/2 h-3 -translate-y-1/2 rounded-full bg-[var(--gold-primary)] shadow-[0_0_18px_rgba(var(--accent-rgb),0.24)]"
           style={{
             left: `calc(${(start / 23) * 100}% + 0.75rem)`,
             right: `calc(${100 - (end / 23) * 100}% + 0.75rem)`,
@@ -683,7 +706,7 @@ function MonthSection({
           {formatShortMonth(monthDate)}
         </div>
       </div>
-      <div className="grid grid-cols-7 bg-[#21190d] px-4 py-5 text-center text-[0.82rem] font-semibold tracking-[-0.01em] text-[var(--gold-bright)]">
+      <div className="grid grid-cols-7 bg-[#261214] px-4 py-5 text-center text-[0.82rem] font-semibold tracking-[-0.01em] text-[var(--gold-bright)]">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => (
           <div key={`${monthValue}-${day}`}>{day}</div>
         ))}
@@ -705,7 +728,7 @@ function MonthSection({
                 className={cn(
                   "relative flex h-[4.65rem] w-[4.65rem] items-center justify-center rounded-[1.4rem] border text-[1.35rem] font-semibold tracking-[-0.03em]",
                   selected
-                    ? "border-[var(--gold-bright)] bg-[var(--gold-primary)] text-[#171105] shadow-[0_10px_24px_rgba(214,174,93,0.18)]"
+                    ? "border-[var(--gold-bright)] bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_10px_24px_rgba(var(--accent-rgb),0.22)]"
                     : inMonth
                       ? "border-white/14 bg-white/[0.03] text-white/88"
                       : "border-transparent bg-transparent text-white/34"
@@ -728,18 +751,23 @@ export default function NutritionScreen({
   onSave,
   onRemoveEntry,
   previewState = "home",
+  displayName = "FitFocus Athlete",
+  storageScope = "global",
 }: {
   entries: NutritionEntry[];
-  onSave: (payload: Omit<NutritionEntry, "id" | "date">) => void;
+  onSave: (payload: Omit<NutritionEntry, "id">) => void | Promise<void>;
   onRemoveEntry: (id: string) => void | Promise<void>;
   previewState?: NutritionPreviewState;
+  displayName?: string;
+  storageScope?: string;
 }) {
-  void onSave;
   void onRemoveEntry;
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
-  const [selectedDate, setSelectedDate] = useState(() => startOfDay(TODAY_REFERENCE));
-  const [persisted, setPersisted] = useState<NutritionPersistedState>(() => readPersistedState());
+  const todayReference = useMemo(() => createTodayReference(), []);
+  const storageKey = useMemo(() => buildNutritionStorageKey(storageScope), [storageScope]);
+  const [selectedDate, setSelectedDate] = useState(() => startOfDay(todayReference));
+  const [persisted, setPersisted] = useState<NutritionPersistedState>(() => readPersistedState(storageKey));
   const [toast, setToast] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(
     previewState === "settings-macros" || previewState === "settings-timeline"
@@ -764,14 +792,18 @@ export default function NutritionScreen({
       : "search"
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [pendingSlotHour, setPendingSlotHour] = useState<number | null>(TODAY_REFERENCE.getHours());
+  const [pendingSlotHour, setPendingSlotHour] = useState<number | null>(todayReference.getHours());
   const [draftPresetId, setDraftPresetId] = useState<MacroPresetId>("bulking");
   const [draftTimeline, setDraftTimeline] = useState({ hideEmptySlots: false, start: 0, end: 23 });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    window.localStorage.setItem(PERSISTENCE_KEY, JSON.stringify(persisted));
-  }, [persisted]);
+    window.localStorage.setItem(storageKey, JSON.stringify(persisted));
+  }, [persisted, storageKey]);
+
+  useEffect(() => {
+    setPersisted(readPersistedState(storageKey));
+  }, [storageKey]);
 
   useEffect(() => {
     if (!toast) return;
@@ -843,16 +875,43 @@ export default function NutritionScreen({
     );
   }, [searchMode, searchQuery]);
 
-  function updateDay(updater: (day: NutritionDayState) => NutritionDayState) {
-    setPersisted((current) => {
-      const existing = current.days[selectedDayKey] ?? defaultDayState();
-      return {
-        days: {
-          ...current.days,
-          [selectedDayKey]: updater(existing),
-        },
-      };
-    });
+  function nutritionEntryDateFor(date: Date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12, 0, 0, 0).toISOString();
+  }
+
+  function buildNutritionSummary(day: NutritionDayState, date: Date): Omit<NutritionEntry, "id"> {
+    const totals = day.meals.reduce(
+      (acc, meal) => ({
+        calories: acc.calories + meal.calories,
+        protein: acc.protein + meal.protein,
+        fat: acc.fat + meal.fat,
+        carbs: acc.carbs + meal.carbs,
+      }),
+      { calories: 0, protein: 0, fat: 0, carbs: 0 }
+    );
+    const nextTarget = getTargetForDay(day);
+    return {
+      date: nutritionEntryDateFor(date),
+      bodyweight: undefined,
+      proteinTarget: nextTarget.protein,
+      proteinActual: totals.protein,
+      mealsCompleted: day.meals.length,
+      waterLiters: 0,
+    };
+  }
+
+  function updateDay(updater: (day: NutritionDayState) => NutritionDayState, options?: { syncSummary?: boolean }) {
+    const existing = persisted.days[selectedDayKey] ?? defaultDayState();
+    const nextDay = updater(existing);
+    setPersisted((current) => ({
+      days: {
+        ...current.days,
+        [selectedDayKey]: nextDay,
+      },
+    }));
+    if (options?.syncSummary) {
+      void onSave(buildNutritionSummary(nextDay, selectedDate));
+    }
   }
 
   function openSettings(tab: NutritionSettingsTab) {
@@ -867,7 +926,7 @@ export default function NutritionScreen({
   }
 
   function applyMacroPreset() {
-    updateDay((current) => ({ ...current, presetId: draftPresetId }));
+    updateDay((current) => ({ ...current, presetId: draftPresetId }), { syncSummary: true });
     setSettingsOpen(false);
     setToast("Macro target updated.");
   }
@@ -888,7 +947,7 @@ export default function NutritionScreen({
     updateDay((current) => ({
       ...current,
       meals: [...current.meals, makeMealLog(food, targetHour)].sort((a, b) => a.slotHour - b.slotHour),
-    }));
+    }), { syncSummary: true });
     setSearchOpen(false);
     setSearchQuery("");
     setToast(`${food.name} added to ${formatHourLabel(targetHour)}.`);
@@ -898,7 +957,7 @@ export default function NutritionScreen({
     updateDay((current) => ({
       ...current,
       meals: current.meals.filter((meal) => meal.createdAt !== createdAt),
-    }));
+    }), { syncSummary: true });
     setToast("Meal removed.");
   }
 
@@ -913,7 +972,7 @@ export default function NutritionScreen({
     <>
       <div className="relative flex min-h-full flex-col bg-[#080704] text-white">
         {toast && (
-          <div className="fixed left-1/2 top-[max(4.8rem,env(safe-area-inset-top))] z-[140] -translate-x-1/2 rounded-full border border-white/10 bg-[#171b22]/96 px-4 py-2 text-[0.82rem] font-semibold tracking-[-0.01em] text-white shadow-[0_20px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+          <div className="premium-toast fixed left-1/2 top-[max(4.8rem,env(safe-area-inset-top))] z-[140] -translate-x-1/2 rounded-full border border-[var(--gold-primary)]/12 bg-[#19160f]/96 px-4 py-2 text-[0.82rem] font-semibold tracking-[-0.01em] text-white shadow-[0_20px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl">
             {toast}
           </div>
         )}
@@ -922,7 +981,7 @@ export default function NutritionScreen({
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 items-center gap-4">
               <div className="flex h-[4.8rem] w-[4.8rem] items-center justify-center rounded-full bg-[#e7e7e7] text-[1.65rem] font-semibold tracking-[-0.04em] text-[#0d0f13]">
-                AA
+                {initials(displayName)}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-[2rem] font-semibold tracking-[-0.06em] text-white">Nutrition</p>
@@ -937,7 +996,7 @@ export default function NutritionScreen({
         </section>
 
         <section className="overflow-hidden rounded-b-[2.9rem] border-b border-white/6 bg-[#16140f] shadow-[0_18px_48px_rgba(0,0,0,0.28)]">
-          <div className="grid grid-cols-7 gap-2 px-2 pt-2">
+          <div className="grid grid-cols-7 gap-1.5 px-3 pb-1 pt-3">
             {weekDays.map((date) => (
               <NutritionWeekDayButton
                 key={formatDayKey(date)}
@@ -1066,7 +1125,7 @@ export default function NutritionScreen({
         <button
           type="button"
           onClick={() => openSearch("quick", selectedDate.getHours())}
-          className="fixed bottom-[calc(11.5rem+env(safe-area-inset-bottom))] right-[max(1.25rem,calc((100vw-29.125rem)/2+1.25rem))] z-[105] inline-flex h-[4.15rem] w-[4.15rem] items-center justify-center rounded-full bg-[var(--gold-primary)] text-[#171105] shadow-[0_18px_40px_rgba(214,174,93,0.24)] transition-transform active:scale-[0.98]"
+          className="fixed bottom-[calc(11.5rem+env(safe-area-inset-bottom))] right-[max(1.25rem,calc((100vw-29.125rem)/2+1.25rem))] z-[105] inline-flex h-[4.15rem] w-[4.15rem] items-center justify-center rounded-full bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_18px_40px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98]"
           aria-label="Quick add meal"
         >
           <Plus className="h-8 w-8" strokeWidth={1.8} />
@@ -1159,6 +1218,7 @@ export default function NutritionScreen({
                 </div>
                 <ToggleSwitch
                   checked={draftTimeline.hideEmptySlots}
+                  label="Hide empty timeline slots"
                   onToggle={() =>
                     setDraftTimeline((current) => ({ ...current, hideEmptySlots: !current.hideEmptySlots }))
                   }
@@ -1234,7 +1294,7 @@ export default function NutritionScreen({
             <button
               type="button"
               onClick={() => setCalendarOpen(false)}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--gold-primary)] text-[#171105]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--gold-primary)] text-[var(--accent-contrast)]"
               aria-label="Close calendar quick bar"
             >
               <X className="h-4 w-4" strokeWidth={2.2} />
@@ -1251,7 +1311,7 @@ export default function NutritionScreen({
                 key={item.label}
                 type="button"
                 onClick={() => {
-                  const nextDate = addDays(TODAY_REFERENCE, item.delta);
+                  const nextDate = addDays(todayReference, item.delta);
                   setSelectedDate(startOfDay(nextDate));
                   setCalendarOpen(false);
                 }}
@@ -1417,7 +1477,7 @@ function MacroPresetCard({
           <p className="text-[1rem] font-semibold tracking-[-0.03em] text-white">{preset.label}</p>
         </div>
         <div className="flex items-center gap-3 text-[0.98rem] font-semibold tracking-[-0.03em] text-white">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--gold-primary)] text-[#171105]">
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--gold-primary)] text-[var(--accent-contrast)]">
             <Flame className="h-5 w-5" strokeWidth={2} />
           </span>
           <span>{values.calories} Cals</span>

@@ -5,7 +5,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { createPortal } from "react-dom";
 
 const SHEET_EASE = [0.22, 1, 0.36, 1] as const;
-const SHEET_MS = 0.56;
 
 export default function StackedBottomSheet({
   open,
@@ -50,7 +49,7 @@ export default function StackedBottomSheet({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: SHEET_MS, ease: SHEET_EASE }}
+            transition={{ duration: 0.22, ease: SHEET_EASE }}
             onClick={onClose}
             aria-label="Dismiss sheet"
           />
@@ -58,11 +57,14 @@ export default function StackedBottomSheet({
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative z-10 mx-auto flex max-h-[min(88dvh,920px)] w-full max-w-md flex-col rounded-t-[2rem] border border-white/8 bg-[#1a1c21] shadow-[0_-18px_48px_rgba(0,0,0,0.42)] backdrop-blur-[28px]"
-            initial={{ y: "105%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "105%" }}
-            transition={{ duration: SHEET_MS, ease: SHEET_EASE }}
+            className="relative z-10 mx-auto flex max-h-[min(88dvh,920px)] w-full max-w-md transform-gpu flex-col rounded-t-[2rem] border border-[var(--gold-primary)]/10 bg-[rgba(24,21,16,0.98)] shadow-[0_-24px_64px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(var(--accent-bright-rgb),0.07)] backdrop-blur-[30px] will-change-transform"
+            initial={{ y: 56, opacity: 0.72 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 42, opacity: 0 }}
+            transition={{
+              y: { type: "spring", stiffness: 320, damping: 34, mass: 0.9 },
+              opacity: { duration: 0.2, ease: SHEET_EASE },
+            }}
           >
             <div className="flex shrink-0 flex-col items-center px-4 pb-3 pt-2">
               <div className="mb-3 h-[5px] w-16 shrink-0 rounded-full bg-white/18" aria-hidden />

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { previewWorkoutPlan } from "@/data/preview";
 import { getRandomStoicQuote } from "@/data/stoicQuotes";
 import GlassHeader from "@/components/glass/GlassHeader";
 import GlassPageShell from "@/components/glass/GlassPageShell";
@@ -13,6 +15,17 @@ import NutritionScreen from "@/components/screens/NutritionScreen";
 import PlanScreen from "@/components/screens/PlanScreen";
 import ProgressScreen from "@/components/screens/ProgressScreen";
 import { useFitnessApp } from "@/hooks/useFitnessApp";
+import { usePreviewAppData } from "@/hooks/usePreviewAppData";
+import {
+  getBodyweightHistory,
+  getCalfSessionsThisWeek,
+  getCompletedThisWeek,
+  getConsistencyStreak,
+  getLatestBodyweightEntry,
+  getTodayWorkout,
+  getWeeklyWorkoutCompletion,
+  getWeakPointStatus,
+} from "@/lib/fitness";
 import { PrimaryTab, Tab } from "@/types/ui";
 
 function getDisplayName(user: { email?: string; user_metadata?: Record<string, unknown> } | null): string {
@@ -29,6 +42,11 @@ function getAvatarUrl(user: { user_metadata?: Record<string, unknown> } | null):
   return typeof candidate === "string" ? candidate : null;
 }
 
+const LOCAL_MODE_FLAG = "fit-focus-local-mode-enabled-v1";
+const LOCAL_MODE_STORAGE_KEY = "fit-focus-local-state-v1";
+const LOCAL_MODE_SCOPE = "local-athlete";
+const LOCAL_MODE_NAME = "Local Athlete";
+
 export default function FitnessApp() {
   const [tab, setTab] = useState<Tab>("workout");
   const [workoutDayId, setWorkoutDayId] = useState<string | undefined>(undefined);
@@ -36,6 +54,7 @@ export default function FitnessApp() {
   const [entryQuote, setEntryQuote] = useState("");
   const [showGreeting, setShowGreeting] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
+  const [localModeEnabled, setLocalModeEnabled] = useState(false);
   const {
     theme,
     themeReady,
@@ -57,12 +76,47 @@ export default function FitnessApp() {
     signInWithGoogle,
     signOut,
   } = useFitnessApp();
+  const {
+    state: localData,
+    saveWorkout: saveLocalWorkout,
+    logBodyweight: logLocalBodyweight,
+    saveProgressEntry: saveLocalProgressEntry,
+    saveNutritionEntry: saveLocalNutritionEntry,
+    removeNutritionEntry: removeLocalNutritionEntry,
+    removeBodyweightEntry: removeLocalBodyweightEntry,
+    removeProgressEntry: removeLocalProgressEntry,
+  } = usePreviewAppData(LOCAL_MODE_STORAGE_KEY);
 
-  const isReady = !authLoading && Boolean(user);
+  const isLocalMode = !hasSupabaseEnv && localModeEnabled;
+  const isCloudReady = !authLoading && Boolean(user);
+  const isReady = isLocalMode || isCloudReady;
   const headerTitle = tab === "plan" ? "Program" : "Progress";
-  const displayName = getDisplayName(user);
-  const avatarUrl = getAvatarUrl(user);
+  const displayName = isLocalMode ? LOCAL_MODE_NAME : getDisplayName(user);
+  const avatarUrl = isLocalMode ? null : getAvatarUrl(user);
+  const userStorageScope = isLocalMode ? LOCAL_MODE_SCOPE : user?.id ?? "anonymous";
   const activePrimaryTab: PrimaryTab = tab === "plan" || tab === "progress" ? "dashboard" : tab;
+  const activeWorkoutPlan = isLocalMode ? previewWorkoutPlan : data.workoutPlan;
+  const activeWorkoutLogs = isLocalMode ? localData.workoutLogs : data.workoutLogs;
+  const activeProgressEntries = isLocalMode ? localData.progressEntries : data.progressEntries;
+  const activeBodyweightEntries = isLocalMode ? localData.bodyweightEntries : data.bodyweightEntries;
+  const activeNutritionEntries = isLocalMode ? localData.nutritionEntries : data.nutritionEntries;
+  const activeTodayWorkout = isLocalMode ? getTodayWorkout(activeWorkoutPlan) : metrics.todayWorkout;
+  const activeCompletedWeek = isLocalMode ? getCompletedThisWeek(activeWorkoutLogs) : metrics.completedWeek;
+  const activeWeeklyWorkoutCompletion = isLocalMode
+    ? getWeeklyWorkoutCompletion(activeWorkoutLogs, activeWorkoutPlan.length)
+    : metrics.weeklyWorkoutCompletion;
+  const activeCalfWeek = isLocalMode ? getCalfSessionsThisWeek(activeWorkoutLogs) : metrics.calfWeek;
+  const activeStreak = isLocalMode ? getConsistencyStreak(activeWorkoutLogs) : metrics.streak;
+  const activeLatestBodyweight = isLocalMode ? getLatestBodyweightEntry(activeBodyweightEntries) : metrics.latestBodyweight;
+  const activeBodyweightHistory = isLocalMode ? getBodyweightHistory(activeBodyweightEntries) : metrics.bodyweightHistory;
+  const activeWeakStatus = isLocalMode ? getWeakPointStatus(activeWorkoutPlan, activeWorkoutLogs) : metrics.weakStatus;
+  const handleSaveWorkout = isLocalMode ? saveLocalWorkout : saveWorkout;
+  const handleLogBodyweight = isLocalMode ? logLocalBodyweight : logBodyweight;
+  const handleSaveProgressEntry = isLocalMode ? saveLocalProgressEntry : saveProgressEntry;
+  const handleSaveNutritionEntry = isLocalMode ? saveLocalNutritionEntry : saveNutritionEntry;
+  const handleRemoveNutritionEntry = isLocalMode ? removeLocalNutritionEntry : removeNutritionEntry;
+  const handleRemoveBodyweightEntry = isLocalMode ? removeLocalBodyweightEntry : removeBodyweightEntry;
+  const handleRemoveProgressEntry = isLocalMode ? removeLocalProgressEntry : removeProgressEntry;
   const shellMainClassName = !isReady
     ? "!px-0 !pt-0 !pb-[max(0.5rem,env(safe-area-inset-bottom))]"
     : tab === "workout"
@@ -74,17 +128,42 @@ export default function FitnessApp() {
       : undefined;
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (hasSupabaseEnv) {
+      window.localStorage.removeItem(LOCAL_MODE_FLAG);
+      if (!localModeEnabled) return;
+      const frame = window.requestAnimationFrame(() => setLocalModeEnabled(false));
+      return () => window.cancelAnimationFrame(frame);
+    }
+    const nextEnabled = window.localStorage.getItem(LOCAL_MODE_FLAG) === "enabled";
+    if (nextEnabled === localModeEnabled) return;
+    const frame = window.requestAnimationFrame(() => setLocalModeEnabled(nextEnabled));
+    return () => window.cancelAnimationFrame(frame);
+  }, [hasSupabaseEnv, localModeEnabled]);
+
+  useEffect(() => {
+    if (!userStorageScope || userStorageScope === "anonymous") {
+      const frame = window.requestAnimationFrame(() => {
+        setEntryQuote("");
+        setShowGreeting(false);
+        setIsHydrated(true);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
     const now = Date.now();
     const intervalMs = 60 * 60 * 1000; // 1 hour
-    const lastShownRaw = window.localStorage.getItem("fit-focus-greeting-last-shown");
-    const cachedQuote = window.localStorage.getItem("fit-focus-greeting-quote");
+    const lastShownKey = `fit-focus-greeting-last-shown:${userStorageScope}`;
+    const cachedQuoteKey = `fit-focus-greeting-quote:${userStorageScope}`;
+    const lastShownRaw = window.localStorage.getItem(lastShownKey);
+    const cachedQuote = window.localStorage.getItem(cachedQuoteKey);
     const lastShown = lastShownRaw ? Number(lastShownRaw) : 0;
     const shouldShowGreeting = !Number.isFinite(lastShown) || now - lastShown >= intervalMs;
     const nextQuote = shouldShowGreeting ? getRandomStoicQuote() : (cachedQuote ?? "");
 
     if (shouldShowGreeting) {
-      window.localStorage.setItem("fit-focus-greeting-last-shown", String(now));
-      window.localStorage.setItem("fit-focus-greeting-quote", nextQuote);
+      window.localStorage.setItem(lastShownKey, String(now));
+      window.localStorage.setItem(cachedQuoteKey, nextQuote);
     }
 
     const frame = window.requestAnimationFrame(() => {
@@ -94,7 +173,58 @@ export default function FitnessApp() {
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [userStorageScope]);
+
+  function runViewTransition(update: () => void) {
+    if (typeof document === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      update();
+      return;
+    }
+
+    const transitionDocument = document as Document & {
+      startViewTransition?: (callback: () => void) => unknown;
+    };
+
+    if (!transitionDocument.startViewTransition) {
+      update();
+      return;
+    }
+
+    transitionDocument.startViewTransition(() => {
+      flushSync(update);
+    });
+  }
+
+  function enterLocalMode() {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(LOCAL_MODE_FLAG, "enabled");
+    }
+    runViewTransition(() => {
+      setLocalModeEnabled(true);
+      setWorkoutDayId(undefined);
+      setMoreView("menu");
+      setTab("workout");
+    });
+  }
+
+  function exitLocalMode() {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(LOCAL_MODE_FLAG);
+    }
+    runViewTransition(() => {
+      setLocalModeEnabled(false);
+      setWorkoutDayId(undefined);
+      setMoreView("menu");
+      setTab("workout");
+    });
+  }
+
+  function changeTab(nextTab: Tab) {
+    runViewTransition(() => {
+      if (nextTab !== "more") setMoreView("menu");
+      setTab(nextTab);
+    });
+  }
 
   return (
     <>
@@ -106,99 +236,109 @@ export default function FitnessApp() {
             subtitle={undefined}
             theme={theme}
             themeReady={themeReady}
+            onBack={tab === "plan" ? () => changeTab("dashboard") : undefined}
             onToggleTheme={toggleTheme}
-            onSignOut={user ? () => void signOut() : undefined}
+            onSignOut={isReady ? () => void (isLocalMode ? exitLocalMode() : signOut()) : undefined}
           />
         ) : null}
         bottomNav={isReady && !(tab === "more" && moreView !== "menu") ? (
           <GlassTabBar
             activeTab={activePrimaryTab}
-            onChange={(nextTab) => {
-              if (nextTab !== "more") setMoreView("menu");
-              setTab(nextTab);
-            }}
+            onChange={changeTab}
           />
         ) : null}
       >
-        {!hasSupabaseEnv && (
+        {!hasSupabaseEnv && !isLocalMode && (
           <AuthScreen
             onGoogleSignIn={signInWithGoogle}
+            hasSupabaseEnv={hasSupabaseEnv}
             configError={syncError ?? "Set Supabase env vars to continue."}
+            onEnterLocalMode={enterLocalMode}
           />
         )}
         {hasSupabaseEnv && !isReady && (
-          <AuthScreen onGoogleSignIn={signInWithGoogle} configError={syncError} />
+          <AuthScreen onGoogleSignIn={signInWithGoogle} hasSupabaseEnv={hasSupabaseEnv} configError={syncError} />
         )}
-        {hasSupabaseEnv && isReady && dataLoading && (
+        {hasSupabaseEnv && isCloudReady && dataLoading && (
           <div className="text-secondary rounded-[1.2rem] border border-[color:var(--glass-border)] p-4 text-[0.88rem]">
             Syncing your data...
           </div>
         )}
-        {hasSupabaseEnv && isReady && tab === "workout" && (
+        {isReady && tab === "workout" && (
           <DashboardScreen
-            todayWorkout={metrics.todayWorkout}
-            workoutPlan={data.workoutPlan}
-            workoutLogs={data.workoutLogs}
-            completedWeek={metrics.completedWeek}
-            weeklyCompletionPercent={metrics.weeklyWorkoutCompletion.percent}
-            latestBodyweight={metrics.latestBodyweight}
-            calfWeek={metrics.calfWeek}
-            streak={metrics.streak}
-            weakStatus={metrics.weakStatus}
-            onSaveWorkout={saveWorkout}
+            todayWorkout={activeTodayWorkout}
+            workoutPlan={activeWorkoutPlan}
+            workoutLogs={activeWorkoutLogs}
+            completedWeek={activeCompletedWeek}
+            weeklyCompletionPercent={activeWeeklyWorkoutCompletion.percent}
+            latestBodyweight={activeLatestBodyweight}
+            calfWeek={activeCalfWeek}
+            streak={activeStreak}
+            weakStatus={activeWeakStatus}
+            onSaveWorkout={handleSaveWorkout}
             initialDayId={workoutDayId}
           />
         )}
-        {hasSupabaseEnv && isReady && tab === "plan" && <PlanScreen workoutPlan={data.workoutPlan} />}
-        {hasSupabaseEnv && isReady && tab === "progress" && (
+        {isReady && tab === "plan" && <PlanScreen workoutPlan={activeWorkoutPlan} />}
+        {isReady && tab === "progress" && (
           <ProgressScreen
-            bodyweightHistory={metrics.bodyweightHistory}
-            strengthHistory={data.progressEntries}
-            completedWeek={metrics.completedWeek}
-            calfWeek={metrics.calfWeek}
-            streak={metrics.streak}
-            weeklyCompletionPercent={metrics.weeklyWorkoutCompletion.percent}
-            onLogBodyweight={logBodyweight}
-            onSaveStrength={saveProgressEntry}
-            onRemoveBodyweight={removeBodyweightEntry}
-            onRemoveStrength={removeProgressEntry}
+            bodyweightHistory={activeBodyweightHistory}
+            strengthHistory={activeProgressEntries}
+            completedWeek={activeCompletedWeek}
+            calfWeek={activeCalfWeek}
+            streak={activeStreak}
+            weeklyCompletionPercent={activeWeeklyWorkoutCompletion.percent}
+            onLogBodyweight={handleLogBodyweight}
+            onSaveStrength={handleSaveProgressEntry}
+            onRemoveBodyweight={handleRemoveBodyweightEntry}
+            onRemoveStrength={handleRemoveProgressEntry}
           />
         )}
-        {hasSupabaseEnv && isReady && tab === "nutrition" && (
-          <NutritionScreen entries={data.nutritionEntries} onSave={saveNutritionEntry} onRemoveEntry={removeNutritionEntry} />
+        {isReady && tab === "nutrition" && (
+          <NutritionScreen
+            entries={activeNutritionEntries}
+            onSave={handleSaveNutritionEntry}
+            onRemoveEntry={handleRemoveNutritionEntry}
+            displayName={displayName}
+            storageScope={userStorageScope}
+          />
         )}
-        {hasSupabaseEnv && isReady && tab === "dashboard" && (
+        {isReady && tab === "dashboard" && (
           <HomeDashboardScreen
             displayName={displayName}
-            workoutPlan={data.workoutPlan}
-            workoutLogs={data.workoutLogs}
-            bodyweightHistory={metrics.bodyweightHistory}
-            nutritionEntries={data.nutritionEntries}
-            completedWeek={metrics.completedWeek}
-            weeklyCompletionPercent={metrics.weeklyWorkoutCompletion.percent}
+            workoutPlan={activeWorkoutPlan}
+            workoutLogs={activeWorkoutLogs}
+            bodyweightHistory={activeBodyweightHistory}
+            nutritionEntries={activeNutritionEntries}
+            completedWeek={activeCompletedWeek}
+            weeklyCompletionPercent={activeWeeklyWorkoutCompletion.percent}
             onStartWorkout={(dayId) => {
-              setWorkoutDayId(dayId);
-              setTab("workout");
+              runViewTransition(() => {
+                setWorkoutDayId(dayId);
+                setTab("workout");
+              });
             }}
-            onOpenProgram={() => setTab("plan")}
-            onOpenProgress={() => setTab("progress")}
-            onOpenNutrition={() => setTab("nutrition")}
-            onLogBodyweight={logBodyweight}
+            onOpenProgram={() => changeTab("plan")}
+            onOpenProgress={() => changeTab("progress")}
+            onOpenNutrition={() => changeTab("nutrition")}
+            onLogBodyweight={handleLogBodyweight}
           />
         )}
-        {hasSupabaseEnv && isReady && tab === "more" && (
+        {isReady && tab === "more" && (
           <MoreScreen
+            key={userStorageScope}
             displayName={displayName}
-            email={user?.email ?? "athlete@fitfocus.app"}
+            email={isLocalMode ? "" : user?.email ?? ""}
             avatarUrl={avatarUrl}
             initialView={moreView}
             onViewChange={setMoreView}
-            onSignOut={() => void signOut()}
+            onSignOut={() => void (isLocalMode ? exitLocalMode() : signOut())}
+            storageScope={userStorageScope}
           />
         )}
       </GlassPageShell>
 
-      {isHydrated && showGreeting && entryQuote && (
+      {isReady && isHydrated && showGreeting && entryQuote && (
         <button
           type="button"
           onClick={() => setShowGreeting(false)}

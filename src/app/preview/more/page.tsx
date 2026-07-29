@@ -1,8 +1,9 @@
 "use client";
 
 import { use, useState } from "react";
+import { useRouter } from "next/navigation";
 import GlassPageShell from "@/components/glass/GlassPageShell";
-import GlassTabBar from "@/components/glass/GlassTabBar";
+import PreviewTabBar from "@/components/navigation/PreviewTabBar";
 import MoreScreen, { type MoreView } from "@/components/screens/MoreScreen";
 
 const VALID_VIEWS: Set<MoreView> = new Set([
@@ -24,20 +25,23 @@ export default function MorePreviewPage({
   const viewParam = use(searchParams).view ?? "menu";
   const initialView = VALID_VIEWS.has(viewParam as MoreView) ? (viewParam as MoreView) : "menu";
   const [currentView, setCurrentView] = useState<MoreView>(initialView);
+  const router = useRouter();
 
   return (
     <div className="dark">
       <GlassPageShell
         mainClassName="!px-0 !pt-0 !pb-[calc(6.7rem+env(safe-area-inset-bottom))]"
         header={null}
-        bottomNav={currentView === "menu" ? <GlassTabBar activeTab="more" onChange={() => {}} /> : null}
+        bottomNav={currentView === "menu" ? <PreviewTabBar activeTab="more" /> : null}
       >
         <MoreScreen
-          displayName="Aashish Adhikari"
-          email="aashish.fitfocus@example.com"
+          key="preview-athlete"
+          displayName="Preview Athlete"
+          email="preview.athlete@fitfocus.app"
           initialView={initialView}
           onViewChange={setCurrentView}
-          onSignOut={() => {}}
+          onSignOut={() => router.push("/")}
+          storageScope="preview-athlete"
         />
       </GlassPageShell>
     </div>

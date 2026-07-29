@@ -5,7 +5,7 @@ const field =
   cn(
     "w-full min-h-[46px] rounded-[1rem] border border-[color:var(--glass-border)] bg-[color:var(--surface)] px-4 py-2.5 text-[0.95rem] font-medium tracking-[-0.02em] text-[color:var(--text-primary)] outline-none transition-[border-color,box-shadow,background-color] duration-200",
     "placeholder:text-[color:var(--text-muted)]",
-    "focus:border-[rgba(214,174,93,0.52)] focus:ring-2 focus:ring-[color:var(--ring)]"
+    "focus:border-[rgba(var(--accent-rgb),0.52)] focus:ring-2 focus:ring-[color:var(--ring)]"
   );
 
 export function GlassTextInput(props: InputHTMLAttributes<HTMLInputElement>) {

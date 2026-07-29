@@ -1,11 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 interface AuthScreenProps {
   onGoogleSignIn: () => Promise<{ error: Error | null } | { error?: Error | null }>;
+  hasSupabaseEnv: boolean;
   configError?: string | null;
+  onEnterLocalMode?: () => void;
 }
 
 const pillBase =
@@ -34,16 +37,23 @@ function GoogleIcon({ className }: { className?: string }) {
   );
 }
 
-export default function AuthScreen({ onGoogleSignIn, configError }: AuthScreenProps) {
+function InlineCode({ children }: { children: React.ReactNode }) {
+  return (
+    <code className="rounded-[0.45rem] border border-white/8 bg-black/22 px-1.5 py-0.5 font-mono text-[0.74rem] text-white/88">
+      {children}
+    </code>
+  );
+}
+
+export default function AuthScreen({ onGoogleSignIn, hasSupabaseEnv, configError, onEnterLocalMode }: AuthScreenProps) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const canSignIn = hasSupabaseEnv && agreedToTerms && !pending;
+  const canEnterLocalMode = Boolean(onEnterLocalMode) && !pending;
 
   async function handleGoogleSignIn() {
-    if (!agreedToTerms) {
-      setMessage("Please agree to the Terms and Privacy Policy.");
-      return;
-    }
+    if (!canSignIn) return;
     setPending(true);
     setMessage(null);
     const result = await onGoogleSignIn();
@@ -57,62 +67,148 @@ export default function AuthScreen({ onGoogleSignIn, configError }: AuthScreenPr
   }
 
   const errorText = configError ?? message;
+  const setupMode = !hasSupabaseEnv;
+  const showLocalMode = setupMode && Boolean(onEnterLocalMode);
 
   return (
-    <div className="flex min-h-dvh w-full flex-col bg-zinc-950">
-      <div className="flex min-h-dvh flex-1 flex-col px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center px-2 text-center">
-            <h1 className="text-[clamp(2.25rem,9vw,3.75rem)] font-bold uppercase leading-none tracking-[0.18em] text-white">
-              Fit Focus
-            </h1>
-            <p className="mx-auto mt-5 max-w-[20rem] text-base font-normal leading-relaxed text-white/75 sm:text-[1.05rem]">
-              Be calm and focused with every rep.
+    <div className="flex min-h-dvh w-full flex-col bg-[radial-gradient(96%_58%_at_50%_-12%,rgba(var(--accent-rgb),0.14),transparent_62%),linear-gradient(180deg,#090704_0%,#050403_100%)]">
+      <div className="mx-auto flex min-h-dvh w-full max-w-md flex-1 flex-col px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))]">
+        <div className="flex min-h-0 flex-1 flex-col justify-between">
+          <div className="pt-3">
+            <div className="flex items-center gap-3 text-white/78">
+              <div className="flex shrink-0 gap-1">
+                <span className="h-5 w-2 rounded-full bg-[var(--gold-bright)]" />
+                <span className="h-5 w-2 rounded-full bg-[var(--gold-primary)]" />
+                <span className="h-5 w-2 rounded-full bg-[var(--gold-deep)]" />
+              </div>
+              <p className="text-[0.74rem] font-semibold uppercase tracking-[0.24em] text-white/62">GROD SYSTEM</p>
+            </div>
+
+            <div className="pt-10">
+              <p className="text-[0.82rem] font-semibold uppercase tracking-[0.16em] text-[var(--gold-bright)]/82">
+                Mobile training log
+              </p>
+              <h1 className="mt-3 text-[2.55rem] font-semibold leading-[0.92] tracking-[-0.06em] text-white">
+                Fit Focus
+              </h1>
+              <p className="mt-4 max-w-[24rem] text-[1rem] leading-[1.55] tracking-[-0.015em] text-white/68">
+                Structured workouts, bodyweight history, and nutrition tracking in one calmer training flow.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              {["Workout logging", "Nutrition timeline", "Progress history"].map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex min-h-[2.2rem] items-center rounded-full border border-white/8 bg-white/[0.035] px-3.5 text-[0.78rem] font-medium tracking-[-0.015em] text-white/74"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-10 rounded-[1.8rem] border border-white/8 bg-[rgba(18,15,11,0.94)] p-4 shadow-[0_24px_60px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+            <div className="rounded-[1.35rem] bg-[#0f0d0a] p-4">
+              <p className="text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-white/44">
+                {setupMode ? "Local access" : "Sign in"}
+              </p>
+              <p className="mt-2 text-[1.18rem] font-semibold leading-[1.15] tracking-[-0.035em] text-white">
+                {setupMode ? "Use local mode now, add cloud sync later." : "Continue with Google to load your training data."}
+              </p>
+              <p className="mt-2 text-[0.88rem] leading-[1.5] tracking-[-0.012em] text-white/58">
+                {setupMode
+                  ? "Fit Focus can run in this browser right away. Add Supabase later to enable Google sign-in, multi-device sync, and hosted storage."
+                  : "Google sign-in opens in the same browser and returns you to FitFocus after authentication."}
+              </p>
+
+              {setupMode && (
+                <div className="mt-4 rounded-[1.15rem] border border-[var(--gold-primary)]/14 bg-[var(--gold-primary)]/8 p-3.5">
+                  <p className="text-[0.8rem] font-semibold tracking-[-0.015em] text-[var(--gold-bright)]">
+                    Needed for Google sign-in and cloud sync
+                  </p>
+                  <div className="mt-2 space-y-2 text-[0.82rem] leading-[1.45] tracking-[-0.012em] text-white/70">
+                    <p>
+                      Add <InlineCode>NEXT_PUBLIC_SUPABASE_URL</InlineCode> and{" "}
+                      <InlineCode>NEXT_PUBLIC_SUPABASE_ANON_KEY</InlineCode> to <InlineCode>.env.local</InlineCode>.
+                    </p>
+                    <p>
+                      Run <InlineCode>supabase/migrations/20260409_init_fit_focus.sql</InlineCode> in the Supabase SQL editor.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4">
+                {showLocalMode ? (
+                  <button
+                    type="button"
+                    onClick={onEnterLocalMode}
+                    disabled={!canEnterLocalMode}
+                    className={cn(
+                      pillBase,
+                      "relative isolate overflow-hidden bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_10px_30px_rgba(var(--accent-rgb),0.3)] ring-1 ring-white/10 disabled:cursor-not-allowed disabled:bg-[#4f2a31] disabled:text-white/55 disabled:shadow-none"
+                    )}
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_130%_at_0%_0%,rgba(var(--accent-bright-rgb),0.28),transparent_58%),radial-gradient(120%_120%_at_100%_100%,rgba(255,255,255,0.14),transparent_62%)]"
+                      aria-hidden
+                    />
+                    <span className="relative z-[1]">Use Local Mode</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void handleGoogleSignIn()}
+                    disabled={!canSignIn}
+                    className={cn(
+                      pillBase,
+                      "relative isolate overflow-hidden bg-[var(--apple-blue)] text-[var(--accent-contrast)] shadow-[0_10px_30px_color-mix(in_srgb,var(--apple-blue)_30%,transparent)] ring-1 ring-[var(--apple-focus)]/65 disabled:cursor-not-allowed disabled:bg-[#4f2a31] disabled:text-white/55 disabled:shadow-none"
+                    )}
+                  >
+                    <span
+                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_130%_at_0%_0%,color-mix(in_srgb,var(--mesh-gold)_34%,transparent),transparent_58%),radial-gradient(120%_120%_at_100%_100%,color-mix(in_srgb,white_14%,transparent),transparent_62%)]"
+                      aria-hidden
+                    />
+                    <GoogleIcon className="relative z-[1] text-white" />
+                    <span className="relative z-[1]">{pending ? "Opening Google..." : "Continue with Google"}</span>
+                  </button>
+                )}
+              </div>
+
+              {errorText && !setupMode && (
+                <p className="mt-3 text-[0.8rem] leading-snug text-amber-200/95">{errorText}</p>
+              )}
+            </div>
+
+            <label className="mt-4 flex cursor-pointer items-start gap-3 text-left text-[0.78rem] leading-snug text-white/82">
+              <input
+                type="checkbox"
+                checked={agreedToTerms}
+                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border border-white/45 bg-white/10 accent-[var(--apple-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-focus)]/55"
+              />
+              <span>
+                I agree to the{" "}
+                <Link href="/legal/terms" className="font-semibold text-[var(--apple-link-dark)] underline-offset-2 hover:underline">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/legal/privacy" className="font-semibold text-[var(--apple-link-dark)] underline-offset-2 hover:underline">
+                  Privacy Policy
+                </Link>
+                .
+              </span>
+            </label>
+
+            <p className="mt-3 px-1 text-[0.76rem] leading-[1.45] tracking-[-0.01em] text-white/46">
+              {setupMode
+                ? "Local mode stores your training data in this browser only. Cloud sync unlocks automatically after Supabase is configured."
+                : agreedToTerms
+                  ? "You can revoke access later from your Google account settings."
+                  : "Review and accept the policies to enable sign-in."}
             </p>
           </div>
-
-          <div className="flex w-full max-w-md shrink-0 flex-col gap-3 self-center">
-            <button
-              type="button"
-              onClick={() => void handleGoogleSignIn()}
-              disabled={pending}
-              className={cn(
-                pillBase,
-                "relative isolate overflow-hidden glass-surface-strong glass-inner-shine bg-[var(--apple-blue)] text-[#181105] shadow-[0_10px_30px_color-mix(in_srgb,var(--apple-blue)_30%,transparent)] ring-1 ring-[var(--apple-focus)]/65"
-              )}
-            >
-              <span
-                className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_130%_at_0%_0%,color-mix(in_srgb,var(--mesh-gold)_34%,transparent),transparent_58%),radial-gradient(120%_120%_at_100%_100%,color-mix(in_srgb,white_14%,transparent),transparent_62%)]"
-                aria-hidden
-              />
-              <GoogleIcon className="relative z-[1] text-white" />
-              <span className="relative z-[1]">Continue with Google</span>
-            </button>
-
-            {errorText && (
-              <p className="text-center text-[0.8rem] leading-snug text-amber-200/95">{errorText}</p>
-            )}
-          </div>
-
-          <label className="mx-auto mt-8 flex max-w-md cursor-pointer items-start gap-3 text-left text-[0.78rem] leading-snug text-white/82">
-            <input
-              type="checkbox"
-              checked={agreedToTerms}
-              onChange={(e) => setAgreedToTerms(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border border-white/45 bg-white/10 accent-[var(--apple-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-focus)]/55"
-            />
-            <span>
-              I&apos;ve read and agreed with{" "}
-              <a href="#" className="font-semibold text-[var(--apple-link-dark)] underline-offset-2 hover:underline">
-                Terms
-              </a>{" "}
-              and{" "}
-              <a href="#" className="font-semibold text-[var(--apple-link-dark)] underline-offset-2 hover:underline">
-                Privacy Policy
-              </a>
-              .
-            </span>
-          </label>
         </div>
       </div>
     </div>

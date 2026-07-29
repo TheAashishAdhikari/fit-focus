@@ -94,6 +94,26 @@ export function useFitnessApp() {
   }, [themeReady]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const authError = params.get("authError");
+    if (!authError) return;
+
+    const message =
+      authError === "missing_supabase_env"
+        ? "Supabase environment variables are missing."
+        : authError === "missing_oauth_code"
+          ? "Google sign-in returned without an authorization code. Try again."
+          : "Google sign-in could not be completed. Check the Supabase redirect URL allow list and Google provider setup, then try again.";
+
+    setSyncError(message);
+    params.delete("authError");
+
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+    window.history.replaceState(window.history.state, "", nextUrl);
+  }, []);
+
+  useEffect(() => {
     if (!hasSupabaseEnv || !supabase) {
       setAuthLoading(false);
       setSyncError("Supabase environment variables are missing.");
@@ -203,7 +223,7 @@ export function useFitnessApp() {
     await refreshData(userId);
   }
 
-  async function saveNutritionEntry(payload: Omit<NutritionEntry, "id" | "date">) {
+  async function saveNutritionEntry(payload: Omit<NutritionEntry, "id">) {
     const userId = session?.user?.id;
     if (!userId) return;
     await saveNutritionEntryDb(userId, payload);
@@ -234,10 +254,12 @@ export function useFitnessApp() {
   async function signInWithGoogle() {
     if (!supabase) return { error: new Error("Supabase is not configured.") };
     try {
+      const callbackUrl = new URL("/auth/callback", window.location.origin);
+      callbackUrl.searchParams.set("next", `${window.location.pathname}${window.location.search}` || "/");
       const result = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: window.location.origin,
+          redirectTo: callbackUrl.toString(),
           skipBrowserRedirect: true,
         },
       });

@@ -20,7 +20,7 @@ export default function GlassPageShell({
   return (
     <div className="text-primary relative min-h-dvh w-full overflow-x-hidden bg-[var(--background)]">
       <div
-        className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(180deg,#07080b_0%,#050608_100%)]"
+        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(92%_54%_at_50%_-8%,rgba(var(--accent-rgb),0.12),transparent_64%),linear-gradient(180deg,#090704_0%,#050403_100%)]"
         aria-hidden
       />
       <div
@@ -32,7 +32,7 @@ export default function GlassPageShell({
         {header}
         <main
           className={cn(
-            "glass-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(7.8rem+env(safe-area-inset-bottom))] pt-5",
+            "app-view glass-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(7.8rem+env(safe-area-inset-bottom))] pt-5",
             mainClassName
           )}
         >

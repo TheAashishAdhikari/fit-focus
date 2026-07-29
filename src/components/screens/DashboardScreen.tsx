@@ -40,7 +40,22 @@ interface RestTimerState {
 
 type SheetMode = "tip" | "training" | "weak" | "notes" | "history" | "dayHistory" | "finish" | "library" | "builder" | "demand";
 
-const ON_DEMAND_SESSIONS = [
+interface OnDemandExercise extends Exercise {
+  cue: string;
+}
+
+interface OnDemandSession {
+  id: string;
+  title: string;
+  category: "Mobility" | "Recovery" | "Warm up" | "Favorites";
+  level: "Beginner" | "Intermediate";
+  minutes: number;
+  series: number;
+  description: string;
+  exercises: OnDemandExercise[];
+}
+
+const ON_DEMAND_SESSIONS: OnDemandSession[] = [
   {
     id: "range-reset",
     title: "Range Reset",
@@ -49,6 +64,40 @@ const ON_DEMAND_SESSIONS = [
     minutes: 8,
     series: 4,
     description: "Open the hips, shoulders, and upper back before training.",
+    exercises: [
+      {
+        id: "range-reset-90-90",
+        name: "90/90 Hip Switch",
+        sets: 1,
+        reps: "6 / side",
+        targetArea: ["hips"],
+        cue: "Stay tall through the spine and let the back hip stay heavy during the switch.",
+      },
+      {
+        id: "range-reset-deep-squat",
+        name: "Deep Squat Breathing",
+        sets: 1,
+        reps: "5 breaths",
+        targetArea: ["ankles"],
+        cue: "Hold the bottom position, exhale fully, and use the elbows to open the knees.",
+      },
+      {
+        id: "range-reset-t-spine",
+        name: "T-Spine Reach Through",
+        sets: 1,
+        reps: "8 / side",
+        targetArea: ["upper back"],
+        cue: "Keep the hips stacked so the rotation comes from the upper back instead of the low back.",
+      },
+      {
+        id: "range-reset-lat-reach",
+        name: "Hanging Lat Reach",
+        sets: 1,
+        reps: "30 sec",
+        targetArea: ["lats"],
+        cue: "Relax the ribs, reach long through the hands, and let the shoulders open gradually.",
+      },
+    ],
   },
   {
     id: "knee-ready",
@@ -58,6 +107,32 @@ const ON_DEMAND_SESSIONS = [
     minutes: 6,
     series: 3,
     description: "A low-impact sequence for quads, ankles, and knee control.",
+    exercises: [
+      {
+        id: "knee-ready-tibialis",
+        name: "Tibialis Raise",
+        sets: 1,
+        reps: "15 reps",
+        targetArea: ["shins"],
+        cue: "Lift the toes hard at the top and lower slowly to wake up the front of the lower leg.",
+      },
+      {
+        id: "knee-ready-spanish-squat",
+        name: "Spanish Squat Hold",
+        sets: 1,
+        reps: "30 sec",
+        targetArea: ["quads"],
+        cue: "Sit back into the strap or band and keep even pressure through the full foot.",
+      },
+      {
+        id: "knee-ready-step-down",
+        name: "Step-Down Iso",
+        sets: 1,
+        reps: "6 / side",
+        targetArea: ["knees"],
+        cue: "Control the lowering phase and keep the knee tracking over the middle toes.",
+      },
+    ],
   },
   {
     id: "shoulder-primer",
@@ -67,8 +142,109 @@ const ON_DEMAND_SESSIONS = [
     minutes: 10,
     series: 5,
     description: "Prepare the shoulder blades and rotator cuff for pressing.",
+    exercises: [
+      {
+        id: "shoulder-primer-wall-slide",
+        name: "Foam Roller Wall Slide",
+        sets: 1,
+        reps: "8 reps",
+        targetArea: ["shoulders"],
+        cue: "Keep the forearms heavy on the roller and reach upward without shrugging.",
+      },
+      {
+        id: "shoulder-primer-scap-push-up",
+        name: "Scap Push-Up",
+        sets: 1,
+        reps: "10 reps",
+        targetArea: ["serratus"],
+        cue: "Move only through the shoulder blades and keep the elbows softly unlocked.",
+      },
+      {
+        id: "shoulder-primer-pull-apart",
+        name: "Band Pull-Apart",
+        sets: 1,
+        reps: "12 reps",
+        targetArea: ["rear delts"],
+        cue: "Pull to the chest, pause for a beat, and finish with the shoulders down.",
+      },
+      {
+        id: "shoulder-primer-y-raise",
+        name: "Prone Y Raise",
+        sets: 1,
+        reps: "8 reps",
+        targetArea: ["lower traps"],
+        cue: "Think long arms and lift from the upper back instead of the neck.",
+      },
+      {
+        id: "shoulder-primer-press-out",
+        name: "Half-Kneeling Press-Out",
+        sets: 1,
+        reps: "8 / side",
+        targetArea: ["rotator cuff"],
+        cue: "Brace the ribs down and keep the shoulder centered as the hands move forward.",
+      },
+    ],
   },
-] as const;
+  {
+    id: "pump-builder",
+    title: "Pump Builder",
+    category: "Favorites",
+    level: "Intermediate",
+    minutes: 12,
+    series: 6,
+    description: "A saved upper-body finisher for extra chest, delt, and arm volume.",
+    exercises: [
+      {
+        id: "pump-builder-push-up",
+        name: "Incline Push-Up",
+        sets: 1,
+        reps: "12 reps",
+        targetArea: ["chest"],
+        cue: "Stay long through the torso and stop just before the shoulders roll forward.",
+      },
+      {
+        id: "pump-builder-fly",
+        name: "Cable Fly",
+        sets: 1,
+        reps: "15 reps",
+        targetArea: ["chest"],
+        cue: "Keep a soft bend in the elbow and squeeze in front of the sternum.",
+      },
+      {
+        id: "pump-builder-lateral",
+        name: "Lateral Raise",
+        sets: 1,
+        reps: "15 reps",
+        targetArea: ["side delts"],
+        cue: "Lead with the elbows and stop the set before the traps take over.",
+      },
+      {
+        id: "pump-builder-hammer",
+        name: "Rope Hammer Curl",
+        sets: 1,
+        reps: "12 reps",
+        targetArea: ["biceps"],
+        cue: "Keep the elbows quiet and spread the rope at the top of every rep.",
+      },
+      {
+        id: "pump-builder-pressdown",
+        name: "Rope Pressdown",
+        sets: 1,
+        reps: "12 reps",
+        targetArea: ["triceps"],
+        cue: "Lock the upper arm in place and finish with the rope split apart.",
+      },
+      {
+        id: "pump-builder-hold",
+        name: "Push-Up Hold",
+        sets: 1,
+        reps: "30 sec",
+        targetArea: ["chest"],
+        cue: "Own the mid-range position and keep the abs tight while you breathe steadily.",
+      },
+    ],
+  },
+];
 
 function hasValidSet(repsValue: string, weightValue: string): boolean {
   const reps = Number(repsValue.trim());
@@ -119,6 +295,13 @@ function formatFocusAreas(focus: string, limit = 4): string {
     .filter(Boolean)
     .slice(0, limit)
     .map((item) => item.replace(/\b\w/g, (char) => char.toUpperCase()))
+    .join(" • ");
+}
+
+function formatOnDemandPreview(exercises: Exercise[], limit = 3): string {
+  return exercises
+    .slice(0, limit)
+    .map((exercise) => exercise.name)
     .join(" • ");
 }
 
@@ -286,7 +469,7 @@ function ActionChip({
       className={cn(
         "inline-flex min-h-[2.55rem] min-w-max shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 text-[0.84rem] font-medium tracking-[-0.02em] transition-[transform,border-color,background-color,color] duration-200 active:scale-[0.985]",
         active
-          ? "border-[rgba(214,174,93,0.48)] bg-[rgba(214,174,93,0.15)] text-[var(--gold-bright)]"
+          ? "border-[rgba(var(--accent-rgb),0.48)] bg-[rgba(var(--accent-rgb),0.16)] text-[var(--gold-bright)]"
           : "border-white/7 bg-white/[0.04] text-[#c6ccd5]"
       )}
     >
@@ -326,6 +509,7 @@ export default function DashboardScreen({
   const [workoutStarted, setWorkoutStarted] = useState(false);
   const [overviewDayId, setOverviewDayId] = useState(initialDayId ?? workoutPlan[0]?.id ?? "");
   const overviewTrackRef = useRef<HTMLDivElement | null>(null);
+  const ignoreOverviewScrollRef = useRef(Boolean(initialDayId));
   const [savedDayIds, setSavedDayIds] = useState<string[]>([]);
   const [scheduledDayIds, setScheduledDayIds] = useState<string[]>([]);
   const [markedOffDayIds, setMarkedOffDayIds] = useState<string[]>([]);
@@ -531,16 +715,32 @@ export default function DashboardScreen({
       return true;
     });
   }, [workoutPlan]);
+  const onDemandExercises = useMemo(() => {
+    const seen = new Set<string>();
+    return ON_DEMAND_SESSIONS.flatMap((session) => session.exercises).filter((exercise) => {
+      if (seen.has(exercise.id)) return false;
+      seen.add(exercise.id);
+      return true;
+    });
+  }, []);
+  const exerciseCatalog = useMemo(() => {
+    const seen = new Set<string>();
+    return [...allPlanExercises, ...onDemandExercises].filter((exercise) => {
+      if (seen.has(exercise.id)) return false;
+      seen.add(exercise.id);
+      return true;
+    });
+  }, [allPlanExercises, onDemandExercises]);
   const filteredLibraryExercises = useMemo(() => {
     const query = libraryQuery.trim().toLowerCase();
-    if (!query) return allPlanExercises;
-    return allPlanExercises.filter((exercise) =>
+    if (!query) return exerciseCatalog;
+    return exerciseCatalog.filter((exercise) =>
       exercise.name.toLowerCase().includes(query)
       || exercise.targetArea.some((area) => area.toLowerCase().includes(query))
     );
-  }, [allPlanExercises, libraryQuery]);
+  }, [exerciseCatalog, libraryQuery]);
   const selectedDemandSession = ON_DEMAND_SESSIONS.find((session) => session.id === selectedDemandId) ?? ON_DEMAND_SESSIONS[0];
-  const builderExercises = allPlanExercises.filter((exercise) => builderExerciseIds.includes(exercise.id));
+  const builderExercises = exerciseCatalog.filter((exercise) => builderExerciseIds.includes(exercise.id));
   const currentExerciseHistory = useMemo(() => {
     if (!currentExercise) return [];
     return workoutLogs
@@ -673,7 +873,13 @@ export default function DashboardScreen({
     const node = overviewTrackRef.current;
     if (!node) return;
     const activeCard = node.children[overviewDayIndex] as HTMLElement | undefined;
-    activeCard?.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    if (!activeCard) return;
+    ignoreOverviewScrollRef.current = true;
+    activeCard.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    const timer = window.setTimeout(() => {
+      ignoreOverviewScrollRef.current = false;
+    }, 420);
+    return () => window.clearTimeout(timer);
   }, [isWorkoutStarted, overviewDayIndex]);
 
   useEffect(() => {
@@ -682,6 +888,7 @@ export default function DashboardScreen({
     if (!node) return;
 
     const handleScroll = () => {
+      if (ignoreOverviewScrollRef.current) return;
       const cards = Array.from(node.children) as HTMLElement[];
       if (cards.length === 0) return;
       const center = node.scrollLeft + node.clientWidth / 2;
@@ -1020,7 +1227,7 @@ export default function DashboardScreen({
         initial={false}
       >
         {saveToast && (
-          <div className="fixed left-1/2 top-[max(4.4rem,env(safe-area-inset-top))] z-[120] -translate-x-1/2 rounded-full border border-white/10 bg-[#171b22]/96 px-4 py-2 text-[0.82rem] font-semibold tracking-[-0.01em] text-white shadow-[0_20px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl">
+          <div className="premium-toast fixed left-1/2 top-[max(4.4rem,env(safe-area-inset-top))] z-[120] -translate-x-1/2 rounded-full border border-[var(--gold-primary)]/12 bg-[#19160f]/96 px-4 py-2 text-[0.82rem] font-semibold tracking-[-0.01em] text-white shadow-[0_20px_48px_rgba(0,0,0,0.32)] backdrop-blur-xl">
             {saveToast}
           </div>
         )}
@@ -1069,7 +1276,7 @@ export default function DashboardScreen({
                   <span className="rounded-full border border-white/6 bg-[#0f1218] px-3 py-1.5">
                     Exercise {currentExerciseIndex + 1}/{sessionExercises.length}
                   </span>
-                  <span className="rounded-full bg-[rgba(214,174,93,0.13)] px-3 py-1.5 text-[var(--gold-bright)]">
+                  <span className="rounded-full bg-[rgba(var(--accent-rgb),0.13)] px-3 py-1.5 text-[var(--gold-bright)]">
                     {currentDaySetProgressPercent}% logged
                   </span>
                   <span className="rounded-full border border-white/6 bg-[#0f1218] px-3 py-1.5 text-[#cfd4db]">
@@ -1093,9 +1300,9 @@ export default function DashboardScreen({
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3">
                   <div className="flex shrink-0 gap-1">
-                    <span className="h-6 w-2 rounded-full bg-[#f0d993]" />
-                    <span className="h-6 w-2 rounded-full bg-[#d6ae5d]" />
-                    <span className="h-6 w-2 rounded-full bg-[#9f7628]" />
+                    <span className="h-6 w-2 rounded-full bg-[var(--gold-bright)]" />
+                    <span className="h-6 w-2 rounded-full bg-[var(--gold-primary)]" />
+                    <span className="h-6 w-2 rounded-full bg-[var(--gold-deep)]" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-[#9da5b3]">
@@ -1352,7 +1559,7 @@ export default function DashboardScreen({
                   </span>
                   <span>
                     <span className="block text-[1.05rem] font-semibold tracking-[-0.035em] text-white">Exercise library</span>
-                    <span className="mt-2 block text-[0.8rem] leading-[1.35] text-white/42">Explore {allPlanExercises.length} movements</span>
+                    <span className="mt-2 block text-[0.8rem] leading-[1.35] text-white/42">Explore {exerciseCatalog.length} movements</span>
                   </span>
                 </button>
                 <button
@@ -1402,25 +1609,39 @@ export default function DashboardScreen({
                 </div>
 
                 <div className="mt-4 space-y-3">
-                  {ON_DEMAND_SESSIONS.map((session) => (
-                    <button
-                      key={session.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedDemandId(session.id);
-                        setSheetMode("demand");
-                      }}
-                      className="flex min-h-[7.8rem] w-full items-center justify-between gap-4 rounded-[1.35rem] border border-white/5 bg-[#14161a] px-5 py-5 text-left transition-transform active:scale-[0.99]"
-                    >
-                      <span className="min-w-0">
-                        <span className="block text-[1.22rem] font-medium tracking-[-0.04em] text-white">{session.title}</span>
-                        <span className="mt-3 block text-[0.84rem] font-medium text-white/47">
-                          <span className="text-[#6ed7b0]">{session.level}</span> · {session.minutes} mins · {session.series} series
+                  {ON_DEMAND_SESSIONS.map((session) => {
+                    const isSelected = session.id === selectedDemandSession.id;
+
+                    return (
+                      <button
+                        key={session.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedDemandId(session.id);
+                          setSheetMode("demand");
+                        }}
+                        className={cn(
+                          "flex w-full items-center justify-between gap-4 rounded-[1.35rem] border px-5 py-5 text-left transition-transform active:scale-[0.99]",
+                          isSelected
+                            ? "min-h-[8.9rem] border-[var(--gold-primary)]/18 bg-[#18314d]"
+                            : "min-h-[7.8rem] border-white/5 bg-[#14161a]"
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-[1.22rem] font-medium tracking-[-0.04em] text-white">{session.title}</span>
+                          <span className="mt-3 block text-[0.84rem] font-medium text-white/47">
+                            <span className="text-[#6ed7b0]">{session.level}</span> · {session.minutes} mins · {session.series} series
+                          </span>
+                          {isSelected && (
+                            <span className="mt-3 block max-w-[32ch] text-[0.82rem] leading-[1.45] text-white/58">
+                              {formatOnDemandPreview(session.exercises)}
+                            </span>
+                          )}
                         </span>
-                      </span>
-                      <ChevronRight className="h-5 w-5 shrink-0 text-white/34" />
-                    </button>
-                  ))}
+                        <ChevronRight className="h-5 w-5 shrink-0 text-white/34" />
+                      </button>
+                    );
+                  })}
                 </div>
               </section>
             </section>
@@ -1533,7 +1754,7 @@ export default function DashboardScreen({
               {todayExercisesOpen && (
                 <>
                   <div className="bg-[#05070a]">
-                    <div className="bg-[rgba(214,174,93,0.14)] px-5 py-2 text-center text-[0.86rem] font-medium tracking-[-0.01em] text-[var(--gold-bright)]">
+                    <div className="bg-[rgba(var(--accent-rgb),0.14)] px-5 py-2 text-center text-[0.86rem] font-medium tracking-[-0.01em] text-[var(--gold-bright)]">
                       Best load logged · {bestLoggedWeightLabel}
                     </div>
 
@@ -1566,7 +1787,7 @@ export default function DashboardScreen({
                                     className={cn(
                                       "inline-flex min-w-[2.45rem] items-center justify-center rounded-[0.75rem] px-2 py-1 text-[0.64rem] font-semibold uppercase tracking-[0.08em]",
                                       logged || isActiveRow
-                                        ? "bg-[rgba(214,174,93,0.18)] text-[var(--gold-bright)]"
+                                        ? "bg-[rgba(var(--accent-rgb),0.18)] text-[var(--gold-bright)]"
                                         : "bg-white/[0.05] text-[#97a0ad]"
                                     )}
                                   >
@@ -1621,7 +1842,7 @@ export default function DashboardScreen({
                                   className={cn(
                                     "inline-flex h-[2.85rem] w-[2.85rem] items-center justify-center rounded-full border transition-[transform,border-color,background-color,opacity] duration-200 active:scale-[0.95]",
                                     logged
-                                      ? "border-[rgba(214,174,93,0.5)] bg-[rgba(214,174,93,0.12)] text-[var(--gold-bright)]"
+                                      ? "border-[rgba(var(--accent-rgb),0.5)] bg-[rgba(var(--accent-rgb),0.12)] text-[var(--gold-bright)]"
                                       : isActiveRow
                                         ? "border-white/20 bg-white/[0.02] text-white"
                                         : "border-white/[0.05] bg-transparent text-white/30",
@@ -1726,7 +1947,7 @@ export default function DashboardScreen({
       </motion.div>
 
       {!isWorkoutStarted && !sheetOpen && !pageMode && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5.7rem+env(safe-area-inset-bottom))] z-[88] flex justify-center px-4">
+        <div className="premium-dock-enter pointer-events-none fixed inset-x-0 bottom-[calc(5.7rem+env(safe-area-inset-bottom))] z-[88] flex justify-center px-4">
           <div className="pointer-events-auto w-full max-w-md rounded-t-[1.45rem] border-x border-t border-white/7 bg-[#17181d]/96 px-3 pb-3 pt-3 shadow-[0_-18px_42px_rgba(0,0,0,0.28)] backdrop-blur-xl">
             <button
               type="button"
@@ -1741,7 +1962,7 @@ export default function DashboardScreen({
       )}
 
       {showActionControls && isWorkoutStarted && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6.4rem+env(safe-area-inset-bottom))] z-[95] flex justify-center px-4">
+        <div className="premium-dock-enter pointer-events-none fixed inset-x-0 bottom-[calc(6.4rem+env(safe-area-inset-bottom))] z-[95] flex justify-center px-4">
           <div className="pointer-events-auto w-full max-w-md">
             <div className="rounded-[1.9rem] border border-white/8 bg-[#17181d]/96 p-3 shadow-[0_22px_56px_rgba(0,0,0,0.34)] backdrop-blur-xl">
               <div className="grid grid-cols-2 gap-3">
@@ -2009,7 +2230,7 @@ export default function DashboardScreen({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                {allPlanExercises.slice(0, 16).map((exercise) => {
+                {exerciseCatalog.slice(0, 16).map((exercise) => {
                   const selected = builderExerciseIds.includes(exercise.id);
                   return (
                     <button
@@ -2018,11 +2239,11 @@ export default function DashboardScreen({
                       onClick={() => toggleBuilderExercise(exercise.id)}
                       className={cn(
                         "min-h-[5.5rem] rounded-[1.05rem] border p-3 text-left transition-colors",
-                        selected ? "border-[#d6ae5d]/50 bg-[#d6ae5d]/12" : "border-white/7 bg-white/[0.025]"
+                        selected ? "border-[var(--gold-primary)]/50 bg-[var(--gold-primary)]/12" : "border-white/7 bg-white/[0.025]"
                       )}
                     >
                       <span className="line-clamp-2 text-[0.9rem] font-semibold leading-[1.15] tracking-[-0.025em] text-white">{exercise.name}</span>
-                      <span className={cn("mt-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full text-[0.7rem]", selected ? "bg-[#d6ae5d] text-[#171105]" : "border border-white/12 text-white/40")}>{selected ? "✓" : "+"}</span>
+                      <span className={cn("mt-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full text-[0.7rem]", selected ? "bg-[var(--gold-primary)] text-[var(--accent-contrast)]" : "border border-white/12 text-white/40")}>{selected ? "✓" : "+"}</span>
                     </button>
                   );
                 })}
@@ -2039,7 +2260,7 @@ export default function DashboardScreen({
             </div>
           ) : sheetMode === "demand" ? (
             <div className="space-y-4 pb-1">
-              <div className="rounded-[1.55rem] border border-[#d6ae5d]/16 bg-[radial-gradient(80%_80%_at_100%_0%,rgba(214,174,93,0.18),transparent_68%)] px-5 py-6">
+              <div className="rounded-[1.55rem] border border-[var(--gold-primary)]/16 bg-[radial-gradient(80%_80%_at_100%_0%,rgba(var(--accent-rgb),0.18),transparent_68%)] px-5 py-6">
                 <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[var(--gold-bright)]">{selectedDemandSession.category}</p>
                 <h3 className="mt-3 text-[2rem] font-semibold leading-[0.95] tracking-[-0.055em] text-white">{selectedDemandSession.title}</h3>
                 <p className="mt-4 max-w-[30ch] text-[0.93rem] leading-[1.5] text-white/56">{selectedDemandSession.description}</p>
@@ -2058,7 +2279,7 @@ export default function DashboardScreen({
                     onClick={() => setSelectedDemandId(session.id)}
                     className={cn(
                       "min-h-[4.6rem] rounded-[1rem] border px-2 text-[0.78rem] font-semibold leading-[1.15]",
-                      session.id === selectedDemandSession.id ? "border-[#d6ae5d]/50 bg-[#d6ae5d]/12 text-[var(--gold-bright)]" : "border-white/7 bg-white/[0.025] text-white/52"
+                      session.id === selectedDemandSession.id ? "border-[var(--gold-primary)]/50 bg-[var(--gold-primary)]/12 text-[var(--gold-bright)]" : "border-white/7 bg-white/[0.025] text-white/52"
                     )}
                   >
                     {session.title}
@@ -2066,12 +2287,52 @@ export default function DashboardScreen({
                 ))}
               </div>
 
+              <div className="rounded-[1.45rem] border border-white/7 bg-white/[0.03] p-4">
+                <div className="flex items-end justify-between gap-3">
+                  <div>
+                    <p className="text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-[#7b8491]">Session flow</p>
+                    <p className="mt-2 text-[1.05rem] font-semibold tracking-[-0.03em] text-white">
+                      {selectedDemandSession.exercises.length} exercises to open up and reset
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-white/[0.05] px-3 py-1 text-[0.74rem] font-medium text-[#b7bec9]">
+                    {selectedDemandSession.category}
+                  </span>
+                </div>
+
+                <div className="mt-4 space-y-3">
+                  {selectedDemandSession.exercises.map((exercise, index) => (
+                    <div key={exercise.id} className="rounded-[1.15rem] bg-[#0d1015] px-4 py-4">
+                      <div className="flex items-start gap-3">
+                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/[0.06] text-[0.8rem] font-semibold text-white/78">
+                          {index + 1}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-start justify-between gap-3">
+                            <p className="text-[0.97rem] font-semibold tracking-[-0.02em] text-white">{exercise.name}</p>
+                            <span className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[0.72rem] font-medium text-[#b7bec9]">
+                              {exercise.targetArea[0]}
+                            </span>
+                          </div>
+                          <p className="mt-2 text-[0.82rem] font-medium uppercase tracking-[0.12em] text-white/34">
+                            {exercise.reps}
+                          </p>
+                          <p className="mt-2 text-[0.86rem] leading-[1.45] text-[#98a1ad]">
+                            {exercise.cue}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={() => openWorkoutBuilder(overviewDay.exercises.slice(0, selectedDemandSession.series).map((exercise) => exercise.id))}
+                onClick={() => openWorkoutBuilder(selectedDemandSession.exercises.map((exercise) => exercise.id))}
                 className="inline-flex min-h-[3.9rem] w-full items-center justify-center rounded-[1.1rem] bg-white text-[1rem] font-semibold tracking-[-0.03em] text-[#090b0f] transition-transform active:scale-[0.99]"
               >
-                Use as workout template
+                Open in workout builder
               </button>
             </div>
           ) : sheetMode === "training" ? (
@@ -2106,7 +2367,7 @@ export default function DashboardScreen({
                         className={cn(
                           "inline-flex h-10 min-w-[3.25rem] shrink-0 items-center justify-center rounded-full border px-3 text-[0.8rem] font-semibold tracking-[-0.02em] transition-transform active:scale-[0.98]",
                           selected
-                            ? "border-[rgba(214,174,93,0.42)] bg-[rgba(214,174,93,0.14)] text-[var(--gold-bright)]"
+                            ? "border-[rgba(var(--accent-rgb),0.42)] bg-[rgba(var(--accent-rgb),0.14)] text-[var(--gold-bright)]"
                             : "border-white/8 bg-white/[0.03] text-[#b4bdc9]",
                           locked && "opacity-40"
                         )}

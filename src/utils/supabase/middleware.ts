@@ -1,32 +1,13 @@
-import { createServerClient } from "@supabase/ssr";
-import { getPublicSupabaseKey, getPublicSupabaseUrl } from "@/lib/supabaseEnv";
 import { NextResponse, type NextRequest } from "next/server";
+import { createSupabaseServerClient } from "@/utils/supabase/server";
 
 export async function updateSession(request: NextRequest) {
-  const url = getPublicSupabaseUrl();
-  const key = getPublicSupabaseKey();
-
-  if (!url || !key) {
-    return NextResponse.next({ request });
-  }
-
   const response = NextResponse.next({ request });
+  const supabase = createSupabaseServerClient(request, response);
 
-  const supabase = createServerClient(url, key, {
-    cookies: {
-      getAll() {
-        return request.cookies.getAll();
-      },
-      setAll(cookiesToSet, headers) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
-        Object.entries(headers).forEach(([keyName, value]) => {
-          response.headers.set(keyName, value);
-        });
-      },
-    },
-  });
+  if (!supabase) {
+    return response;
+  }
 
   try {
     await supabase.auth.getUser();

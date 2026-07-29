@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import LegalDocumentContent from "@/components/legal/LegalDocumentContent";
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowLeft,
@@ -41,6 +42,7 @@ interface MoreScreenProps {
   initialView?: MoreView;
   onSignOut: () => void;
   onViewChange?: (view: MoreView) => void;
+  storageScope?: string;
 }
 
 interface ProfileState {
@@ -65,6 +67,10 @@ type EditableProfileField = Exclude<keyof ProfileState, "avatarUrl">;
 
 const PROFILE_STORAGE_KEY = "fit-focus-profile-v2";
 const NOTIFICATIONS_STORAGE_KEY = "fit-focus-notifications-v1";
+
+function buildScopedStorageKey(base: string, scope: string) {
+  return `${base}:${scope}`;
+}
 
 function readStorage<T>(key: string): Partial<T> {
   if (typeof window === "undefined") return {};
@@ -157,7 +163,7 @@ function Toggle({ checked, label, onChange }: { checked: boolean; label: string;
       onClick={() => onChange(!checked)}
       className={cn(
         "relative h-8 w-[3.35rem] shrink-0 rounded-full border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]",
-        checked ? "border-[#d6ae5d] bg-[#d6ae5d]" : "border-white/14 bg-[#2a2c31]"
+        checked ? "border-[var(--gold-primary)] bg-[var(--gold-primary)]" : "border-white/14 bg-[#2a2c31]"
       )}
     >
       <span
@@ -171,43 +177,25 @@ function Toggle({ checked, label, onChange }: { checked: boolean; label: string;
 }
 
 function LegalScreen({ kind, onBack }: { kind: "privacy" | "terms"; onBack: () => void }) {
-  const privacy = kind === "privacy";
   return (
     <div className="min-h-full bg-[#08090b] pb-8 text-white">
-      <BackHeader title={privacy ? "Privacy Policy" : "Terms & Conditions"} onBack={onBack} />
+      <BackHeader title={kind === "privacy" ? "Privacy Policy" : "Terms & Conditions"} onBack={onBack} />
       <main className="space-y-6 px-5">
-        <div>
-          <p className="text-[0.78rem] font-semibold uppercase tracking-[0.13em] text-[#79818d]">FitFocus by GrOd</p>
-          <h2 className="mt-2 text-[2rem] font-semibold leading-[1.02] tracking-[-0.055em] text-white">
-            {privacy ? "Your training data stays yours." : "Clear rules for using FitFocus."}
-          </h2>
-          <p className="mt-3 text-[0.84rem] font-medium text-white/38">Last updated July 17, 2026</p>
-        </div>
-        {(privacy
-          ? [
-              ["What we store", "FitFocus stores account details, workout logs, bodyweight entries, nutrition records, and preferences needed to operate your account."],
-              ["How it is used", "Your data powers your training history, recommendations, progress summaries, and account settings. We do not sell personal training data."],
-              ["Your controls", "You can update profile information, remove individual entries, sign out, or request account deletion from the profile screen."],
-              ["Security", "Data is transmitted over encrypted connections and access is limited to the signed-in account."],
-            ]
-          : [
-              ["Training guidance", "FitFocus helps organize training information. It does not replace medical advice, diagnosis, or treatment from a qualified professional."],
-              ["Your account", "Keep your sign-in details secure and provide accurate information when using calculations or progress tools."],
-              ["Acceptable use", "Do not interfere with the service, attempt unauthorized access, or use FitFocus to harm other people."],
-              ["Changes", "We may update features and these terms as FitFocus improves. Material changes will be communicated in the app."],
-            ]
-        ).map(([title, copy]) => (
-          <section key={title} className="border-t border-white/7 pt-5">
-            <h3 className="text-[1.03rem] font-semibold tracking-[-0.025em] text-white">{title}</h3>
-            <p className="mt-2 text-[0.94rem] leading-[1.55] tracking-[-0.012em] text-[#969da7]">{copy}</p>
-          </section>
-        ))}
+        <LegalDocumentContent kind={kind} />
       </main>
     </div>
   );
 }
 
-export default function MoreScreen({ displayName, email, avatarUrl, initialView = "menu", onSignOut, onViewChange }: MoreScreenProps) {
+export default function MoreScreen({
+  displayName,
+  email,
+  avatarUrl,
+  initialView = "menu",
+  onSignOut,
+  onViewChange,
+  storageScope = "global",
+}: MoreScreenProps) {
   const [view, setView] = useState<MoreView>(initialView);
   const [toast, setToast] = useState<string | null>(null);
   const [editingField, setEditingField] = useState<EditableProfileField | "password" | null>(null);
@@ -216,16 +204,18 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
   const [socialHandle, setSocialHandle] = useState("");
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const profileStorageKey = buildScopedStorageKey(PROFILE_STORAGE_KEY, storageScope);
+  const notificationsStorageKey = buildScopedStorageKey(NOTIFICATIONS_STORAGE_KEY, storageScope);
   const [profile, setProfile] = useState<ProfileState>(() => {
-    const saved = readStorage<ProfileState>(PROFILE_STORAGE_KEY);
+    const saved = readStorage<ProfileState>(profileStorageKey);
     return {
       name: saved.name ?? displayName,
       email: saved.email ?? email,
-      age: saved.age ?? "27",
-      height: saved.height ?? "5 ft 10 in",
-      weight: saved.weight ?? "78 kg",
-      fitnessLevel: saved.fitnessLevel ?? "Intermediate",
-      weighInDates: saved.weighInDates ?? "Weekly",
+      age: saved.age ?? "",
+      height: saved.height ?? "",
+      weight: saved.weight ?? "",
+      fitnessLevel: saved.fitnessLevel ?? "",
+      weighInDates: saved.weighInDates ?? "",
       avatarUrl: saved.avatarUrl ?? avatarUrl ?? "",
     };
   });
@@ -234,26 +224,42 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
     restTimer: true,
     nutritionPrompts: false,
     weeklySummary: true,
-    ...readStorage<NotificationState>(NOTIFICATIONS_STORAGE_KEY),
+    ...readStorage<NotificationState>(notificationsStorageKey),
   }));
 
   useEffect(() => {
-    window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-  }, [profile]);
+    window.localStorage.setItem(profileStorageKey, JSON.stringify(profile));
+  }, [profile, profileStorageKey]);
 
   useEffect(() => {
     onViewChange?.(view);
   }, [onViewChange, view]);
 
   useEffect(() => {
-    window.localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, JSON.stringify(notifications));
-  }, [notifications]);
+    window.localStorage.setItem(notificationsStorageKey, JSON.stringify(notifications));
+  }, [notifications, notificationsStorageKey]);
 
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(null), 2200);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    if (!editingField && !deleteConfirm) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (editingField) {
+        setEditingField(null);
+        return;
+      }
+      setDeleteConfirm(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [deleteConfirm, editingField]);
 
   function openEditor(field: EditableProfileField | "password") {
     setEditingField(field);
@@ -265,9 +271,13 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
     if (editingField === "password") {
       setToast(fieldDraft.length >= 8 ? "Password update prepared." : "Use at least 8 characters.");
       if (fieldDraft.length < 8) return;
-    } else if (fieldDraft.trim()) {
-      setProfile((current) => ({ ...current, [editingField]: fieldDraft.trim() }));
-      setToast("Profile updated.");
+    } else if (editingField === "name" && !fieldDraft.trim()) {
+      setToast("Name cannot be empty.");
+      return;
+    } else {
+      const nextValue = fieldDraft.trim();
+      setProfile((current) => ({ ...current, [editingField]: nextValue }));
+      setToast(nextValue ? "Profile updated." : "Field cleared.");
     }
     setEditingField(null);
   }
@@ -295,15 +305,21 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
   }
 
   if (view === "profile") {
+    const displayProfileValue = (field: EditableProfileField | "password", value: string) => {
+      if (field === "password") return "Change";
+      if (value.trim()) return value;
+      return field === "email" ? "Not provided" : "Not set";
+    };
+
     const rows: { field: EditableProfileField | "password"; label: string; value: string }[] = [
-      { field: "email", label: "Email", value: profile.email },
-      { field: "password", label: "Password", value: "Change" },
-      { field: "name", label: "Name", value: profile.name },
-      { field: "age", label: "Age", value: profile.age },
-      { field: "height", label: "Height", value: profile.height },
-      { field: "weight", label: "Weight", value: profile.weight },
-      { field: "fitnessLevel", label: "Fitness level", value: profile.fitnessLevel },
-      { field: "weighInDates", label: "Weigh-in dates", value: profile.weighInDates },
+      { field: "email", label: "Email", value: displayProfileValue("email", profile.email) },
+      { field: "password", label: "Password", value: displayProfileValue("password", "") },
+      { field: "name", label: "Name", value: displayProfileValue("name", profile.name) },
+      { field: "age", label: "Age", value: displayProfileValue("age", profile.age) },
+      { field: "height", label: "Height", value: displayProfileValue("height", profile.height) },
+      { field: "weight", label: "Weight", value: displayProfileValue("weight", profile.weight) },
+      { field: "fitnessLevel", label: "Fitness level", value: displayProfileValue("fitnessLevel", profile.fitnessLevel) },
+      { field: "weighInDates", label: "Weigh-in dates", value: displayProfileValue("weighInDates", profile.weighInDates) },
     ];
 
     return (
@@ -358,9 +374,9 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
         </main>
 
         {editingField && (
-          <div className="fixed inset-0 z-[180] flex items-end justify-center bg-black/68 px-2 backdrop-blur-[3px]">
+          <div className="premium-overlay-enter fixed inset-0 z-[180] flex items-end justify-center bg-black/68 px-2 backdrop-blur-[3px]">
             <button type="button" className="absolute inset-0" onClick={() => setEditingField(null)} aria-label="Close editor" />
-            <div className="relative z-10 w-full max-w-[29.125rem] rounded-t-[2rem] border border-white/10 bg-[#191b20] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-24px_70px_rgba(0,0,0,0.48)]">
+            <div className="premium-sheet-enter relative z-10 w-full max-w-[29.125rem] rounded-t-[2rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-24px_70px_rgba(0,0,0,0.48)]">
               <div className="mx-auto h-1.5 w-24 rounded-full bg-white/24" />
               <div className="mt-5 flex items-center justify-between">
                 <h2 className="text-[1.28rem] font-semibold tracking-[-0.04em] text-white">Update {editingField === "password" ? "password" : editingField}</h2>
@@ -375,7 +391,7 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
                       key={level}
                       type="button"
                       onClick={() => setFieldDraft(level)}
-                      className={cn("h-12 rounded-[0.85rem] border text-[0.82rem] font-semibold", fieldDraft === level ? "border-[#d6ae5d] bg-[#d6ae5d]/16 text-[var(--gold-bright)]" : "border-white/8 bg-[#0f1115] text-white/56")}
+                      className={cn("h-12 rounded-[0.85rem] border text-[0.82rem] font-semibold", fieldDraft === level ? "border-[var(--gold-primary)] bg-[var(--gold-primary)]/16 text-[var(--gold-bright)]" : "border-white/8 bg-[#0f1115] text-white/56")}
                     >
                       {level}
                     </button>
@@ -399,9 +415,9 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
         )}
 
         {deleteConfirm && (
-          <div className="fixed inset-0 z-[190] flex items-end justify-center bg-black/72 px-2 backdrop-blur-[3px]">
+          <div className="premium-overlay-enter fixed inset-0 z-[190] flex items-end justify-center bg-black/72 px-2 backdrop-blur-[3px]">
             <button type="button" className="absolute inset-0" onClick={() => setDeleteConfirm(false)} aria-label="Close confirmation" />
-            <div className="relative z-10 w-full max-w-[29.125rem] rounded-t-[2rem] border border-white/10 bg-[#191b20] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="premium-sheet-enter relative z-10 w-full max-w-[29.125rem] rounded-t-[2rem] border border-[var(--gold-primary)]/10 bg-[#19160f] p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
               <h2 className="text-[1.35rem] font-semibold tracking-[-0.04em] text-white">Request account deletion?</h2>
               <p className="mt-2 text-[0.92rem] leading-[1.5] text-white/54">This requests a permanent account and training-data review. You will receive confirmation before deletion is completed.</p>
               <div className="mt-5 grid grid-cols-2 gap-3">
@@ -549,7 +565,7 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
         <button
           type="button"
           onClick={() => setToast("GrOd Circle access is coming soon.")}
-          className="flex min-h-[6.5rem] w-full items-center gap-4 overflow-hidden rounded-[1rem] border border-[var(--gold-primary)]/42 bg-[radial-gradient(90%_140%_at_100%_0%,rgba(214,174,93,0.16),transparent_58%),linear-gradient(120deg,#251c0f,#120f0a)] px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
+          className="flex min-h-[6.5rem] w-full items-center gap-4 overflow-hidden rounded-[1rem] border border-[var(--gold-primary)]/42 bg-[radial-gradient(90%_140%_at_100%_0%,rgba(var(--accent-rgb),0.18),transparent_58%),linear-gradient(120deg,#251012,#120b0c)] px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-[var(--gold-primary)]"
         >
           <span className="min-w-0 flex-1">
             <span className="block text-[1.15rem] font-semibold tracking-[-0.03em] text-white">Train better together</span>
@@ -598,7 +614,7 @@ export default function MoreScreen({ displayName, email, avatarUrl, initialView 
 
 function Toast({ message }: { message: string }) {
   return (
-    <div className="fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-[220] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/10 bg-[#20232a]/96 px-4 py-2.5 text-[0.8rem] font-semibold text-white shadow-[0_18px_50px_rgba(0,0,0,0.42)] backdrop-blur-xl">
+    <div className="premium-toast fixed left-1/2 top-[max(1rem,env(safe-area-inset-top))] z-[220] flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--gold-primary)]/12 bg-[#19160f]/96 px-4 py-2.5 text-[0.8rem] font-semibold text-white shadow-[0_18px_50px_rgba(0,0,0,0.42)] backdrop-blur-xl">
       <Check className="h-4 w-4 text-[var(--gold-bright)]" /> {message}
     </div>
   );

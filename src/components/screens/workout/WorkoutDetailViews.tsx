@@ -71,7 +71,7 @@ function DetailAction({ label, active, icon, onClick }: { label: string; active?
   const glyph = icon === "save" ? <Bookmark className="h-6 w-6" /> : icon === "schedule" ? <Calendar className="h-6 w-6" /> : icon === "history" ? <History className="h-6 w-6" /> : <Check className="h-6 w-6" />;
   return (
     <button type="button" onClick={onClick} className="flex min-w-0 flex-col items-center gap-2 text-center text-white transition-transform active:scale-95">
-      <span className={cn("inline-flex h-12 w-12 items-center justify-center rounded-full border", active ? "border-[#d6ae5d]/60 bg-[#d6ae5d]/16 text-[var(--gold-bright)]" : "border-white/9 bg-white/[0.035] text-white")}>{glyph}</span>
+      <span className={cn("inline-flex h-12 w-12 items-center justify-center rounded-full border", active ? "border-[var(--gold-primary)]/60 bg-[var(--gold-primary)]/16 text-[var(--gold-bright)]" : "border-white/9 bg-white/[0.035] text-white")}>{glyph}</span>
       <span className="text-[0.74rem] font-medium tracking-[-0.02em] text-white/78">{label}</span>
     </button>
   );
@@ -240,13 +240,13 @@ export function SwapExercisePage({
             {filtered.length > 0 ? filtered.map((exercise, index) => {
               const selected = selectedId === exercise.id;
               return (
-                <button key={exercise.id} type="button" onClick={() => onSelect(exercise.id)} className={cn("flex w-full items-center gap-4 border-b border-white/8 py-4 text-left transition-colors", selected && "bg-[#d6ae5d]/10")}> 
+                <button key={exercise.id} type="button" onClick={() => onSelect(exercise.id)} className={cn("flex w-full items-center gap-4 border-b border-white/8 py-4 text-left transition-colors", selected && "bg-[var(--gold-primary)]/10")}> 
                   <div className="h-[6rem] w-[6rem] shrink-0"><ExerciseTypeArtwork name={exercise.name} badge={`S${index + 1}`} /></div>
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-2 text-[1.08rem] font-semibold leading-[1.16] tracking-[-0.03em]">{exercise.name}</p>
                     <p className="mt-2 text-[0.78rem] capitalize text-white/48">{exercise.targetArea.slice(0, 3).join(" + ")}</p>
                   </div>
-                  <span className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border", selected ? "border-[#d6ae5d] bg-[#d6ae5d]/20 text-[var(--gold-bright)]" : "border-white/12 bg-white/[0.04] text-white/52")}>{selected ? <Check className="h-5 w-5" /> : <span className="text-lg">+</span>}</span>
+                  <span className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border", selected ? "border-[var(--gold-primary)] bg-[var(--gold-primary)]/20 text-[var(--gold-bright)]" : "border-white/12 bg-white/[0.04] text-white/52")}>{selected ? <Check className="h-5 w-5" /> : <span className="text-lg">+</span>}</span>
                 </button>
               );
             }) : <p className="py-12 text-center text-[0.95rem] text-white/42">No matching exercises found.</p>}

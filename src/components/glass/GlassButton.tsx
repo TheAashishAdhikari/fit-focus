@@ -11,7 +11,7 @@ const base =
 const variants: Record<Variant, string> = {
   primary:
     cn(
-      "group relative isolate overflow-hidden text-[#181105] ring-1 ring-[var(--apple-focus)]/55",
+      "group relative isolate overflow-hidden text-[var(--accent-contrast)] ring-1 ring-[var(--apple-focus)]/55",
       glassStyles.control,
       glassDecor.sheen,
       glassDecor.glow,

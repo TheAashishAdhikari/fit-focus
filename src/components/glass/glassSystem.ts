@@ -25,23 +25,23 @@ export const glassDecor = {
 export const motionPresets = {
   spring: {
     type: "spring" as const,
-    stiffness: 190,
-    damping: 26,
-    mass: 1,
+    stiffness: 300,
+    damping: 30,
+    mass: 0.88,
   },
   springSoft: {
     type: "spring" as const,
-    stiffness: 140,
-    damping: 24,
-    mass: 1.05,
+    stiffness: 220,
+    damping: 28,
+    mass: 0.94,
   },
   fadeUp: {
-    initial: { opacity: 0, y: 18, filter: "blur(10px)" },
+    initial: { opacity: 0, y: 10, filter: "blur(4px)" },
     animate: { opacity: 1, y: 0, filter: "blur(0px)" },
-    exit: { opacity: 0, y: 10, filter: "blur(6px)" },
+    exit: { opacity: 0, y: 6, filter: "blur(2px)" },
   },
   hoverLift: {
-    whileHover: { y: -4, scale: 1.012 },
-    whileTap: { y: 0, scale: 0.988 },
+    whileHover: { y: -2, scale: 1.006 },
+    whileTap: { y: 0, scale: 0.985 },
   },
 } as const;

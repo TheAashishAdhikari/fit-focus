@@ -1,3 +1,4 @@
+import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Theme } from "@/types/ui";
 
@@ -32,6 +33,7 @@ export default function GlassHeader({
   subtitle,
   theme,
   themeReady,
+  onBack,
   onToggleTheme,
   onSignOut,
 }: {
@@ -39,22 +41,38 @@ export default function GlassHeader({
   subtitle?: string;
   theme: Theme;
   themeReady?: boolean;
+  onBack?: () => void;
   onToggleTheme: () => void;
   onSignOut?: () => void;
 }) {
   return (
     <header className="sticky top-[max(0.45rem,env(safe-area-inset-top))] z-50 px-3">
       <div className="mx-auto flex max-w-md items-center justify-between gap-3 rounded-[1.55rem] border border-white/8 bg-[var(--apple-nav-glass)] px-4 py-3 shadow-[0_16px_42px_rgba(0,0,0,0.28)] backdrop-blur-[24px]">
-        <div className="min-w-0">
-          <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#7b8491]">GrOd</p>
-          <h1 className="truncate text-[1.18rem] font-semibold leading-[1.1] tracking-[-0.04em] text-white">
-            {title}
-          </h1>
-          {subtitle && (
-            <p className="mt-1 truncate text-[0.8rem] font-medium tracking-[-0.01em] text-[#9ca5b0]">
-              {subtitle}
-            </p>
+        <div className="flex min-w-0 items-center gap-3">
+          {onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Back"
+              className={cn(
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/8 bg-white/[0.04] text-white transition-[transform,opacity] active:scale-[0.98] active:opacity-85",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)]"
+              )}
+            >
+              <ArrowLeft className="h-[1.1rem] w-[1.1rem]" strokeWidth={2.2} />
+            </button>
           )}
+          <div className="min-w-0">
+            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-[#7b8491]">GrOd</p>
+            <h1 className="truncate text-[1.18rem] font-semibold leading-[1.1] tracking-[-0.04em] text-white">
+              {title}
+            </h1>
+            {subtitle && (
+              <p className="mt-1 truncate text-[0.8rem] font-medium tracking-[-0.01em] text-[#9ca5b0]">
+                {subtitle}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2" role="toolbar" aria-label="App actions">
