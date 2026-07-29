@@ -56,7 +56,20 @@ describe("screen components", () => {
     await user.click(screen.getByRole("checkbox"));
     expect(googleButton).toBeEnabled();
 
-    await user.click(googleButton);
+    rerender(
+      <AuthScreen
+        hasSupabaseEnv
+        allowLocalMode
+        onGoogleSignIn={onGoogleSignIn}
+        onEnterLocalMode={onEnterLocalMode}
+        configError={null}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Use Local Preview" }));
+    expect(onEnterLocalMode).toHaveBeenCalledTimes(2);
+
+    await user.click(screen.getByRole("button", { name: "Continue with Google" }));
     expect(onGoogleSignIn).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Redirecting to Google...")).toBeInTheDocument();
   });

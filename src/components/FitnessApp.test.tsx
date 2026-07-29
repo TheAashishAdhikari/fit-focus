@@ -91,6 +91,20 @@ function buildPreviewState() {
 }
 
 describe("FitnessApp", () => {
+  it("bypasses login on localhost and opens local mode automatically", async () => {
+    mockUseFitnessApp.mockReturnValue(
+      buildHookState({
+        user: null,
+      })
+    );
+    mockUsePreviewAppData.mockReturnValue(buildPreviewState());
+
+    render(<FitnessApp />);
+
+    await waitFor(() => expect(screen.getByText("On demand")).toBeInTheDocument());
+    expect(screen.queryByRole("button", { name: "Continue with Google" })).not.toBeInTheDocument();
+  });
+
   it("enters local mode when Supabase is unavailable", async () => {
     const user = userEvent.setup();
 

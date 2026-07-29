@@ -68,7 +68,7 @@ export default function GlassSheet({
           >
             <div className="mx-auto mb-3 h-1 w-12 rounded-full bg-[color:var(--text-muted)]/45" />
             <h2 className="text-primary text-lg font-semibold tracking-[-0.02em]">{title}</h2>
-            <div className="glass-scroll mt-4 max-h-[min(70vh,520px)] overflow-y-auto">{children}</div>
+            <div className="glass-scroll glass-scroll-overlay mt-4 max-h-[min(70vh,520px)] overflow-y-auto">{children}</div>
             {footer ?? (
               <div className="mt-4">
                 <GlassButton variant="secondary" className="w-full" onClick={onClose}>

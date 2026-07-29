@@ -83,7 +83,7 @@ export default function StackedBottomSheet({
                 <div className="h-10 w-10 shrink-0" aria-hidden />
               </div>
             </div>
-            <div className="glass-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2">
+            <div className="glass-scroll glass-scroll-overlay min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2">
               {children}
             </div>
           </motion.div>

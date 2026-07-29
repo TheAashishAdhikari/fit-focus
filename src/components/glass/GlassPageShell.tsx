@@ -32,7 +32,7 @@ export default function GlassPageShell({
         {header}
         <main
           className={cn(
-            "app-view glass-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(7.8rem+env(safe-area-inset-bottom))] pt-5",
+            "app-view glass-scroll glass-scroll-page min-h-0 flex-1 overflow-y-auto px-4 pb-[calc(7.8rem+env(safe-area-inset-bottom))] pt-5",
             mainClassName
           )}
         >

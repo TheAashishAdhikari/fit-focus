@@ -1948,12 +1948,12 @@ export default function DashboardScreen({
 
       {!isWorkoutStarted && !sheetOpen && !pageMode && (
         <div className="premium-dock-enter pointer-events-none fixed inset-x-0 bottom-[calc(5.7rem+env(safe-area-inset-bottom))] z-[88] flex justify-center px-4">
-          <div className="pointer-events-auto w-full max-w-md rounded-t-[1.45rem] border-x border-t border-white/7 bg-[#17181d]/96 px-3 pb-3 pt-3 shadow-[0_-18px_42px_rgba(0,0,0,0.28)] backdrop-blur-xl">
+          <div className="pointer-events-auto touch-pan-y w-full max-w-md rounded-t-[1.45rem] border-x border-t border-white/7 bg-[#17181d]/96 px-3 pb-3 pt-3 shadow-[0_-18px_42px_rgba(0,0,0,0.28)] backdrop-blur-xl">
             <button
               type="button"
               onClick={startOverviewWorkout}
               disabled={overviewDayLocked}
-              className="inline-flex min-h-[4.05rem] w-full items-center justify-center rounded-[1.05rem] bg-[#f5f6f7] text-[1.05rem] font-semibold tracking-[-0.035em] text-[#090b0f] transition-transform active:scale-[0.99] disabled:opacity-35"
+              className="touch-pan-y inline-flex min-h-[4.05rem] w-full items-center justify-center rounded-[1.05rem] bg-[#f5f6f7] text-[1.05rem] font-semibold tracking-[-0.035em] text-[#090b0f] transition-transform active:scale-[0.99] disabled:opacity-35"
             >
               {overviewDayActionLabel} {overviewTrainingDayValue}
             </button>
@@ -1963,20 +1963,20 @@ export default function DashboardScreen({
 
       {showActionControls && isWorkoutStarted && (
         <div className="premium-dock-enter pointer-events-none fixed inset-x-0 bottom-[calc(6.4rem+env(safe-area-inset-bottom))] z-[95] flex justify-center px-4">
-          <div className="pointer-events-auto w-full max-w-md">
-            <div className="rounded-[1.9rem] border border-white/8 bg-[#17181d]/96 p-3 shadow-[0_22px_56px_rgba(0,0,0,0.34)] backdrop-blur-xl">
+          <div className="pointer-events-auto touch-pan-y w-full max-w-md">
+            <div className="touch-pan-y rounded-[1.9rem] border border-white/8 bg-[#17181d]/96 p-3 shadow-[0_22px_56px_rgba(0,0,0,0.34)] backdrop-blur-xl">
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={resetCurrentExercise}
-                  className="inline-flex min-h-[3.65rem] items-center justify-center rounded-[1.15rem] bg-white/[0.07] px-4 text-[1rem] font-semibold tracking-[-0.03em] text-white transition-transform active:scale-[0.985]"
+                  className="touch-pan-y inline-flex min-h-[3.65rem] items-center justify-center rounded-[1.15rem] bg-white/[0.07] px-4 text-[1rem] font-semibold tracking-[-0.03em] text-white transition-transform active:scale-[0.985]"
                 >
                   Reset
                 </button>
                 <button
                   type="button"
                   onClick={saveDayLog}
-                  className="inline-flex min-h-[3.65rem] items-center justify-center rounded-[1.15rem] bg-white px-4 text-[1rem] font-semibold tracking-[-0.03em] text-[#0b0e13] transition-transform active:scale-[0.985]"
+                  className="touch-pan-y inline-flex min-h-[3.65rem] items-center justify-center rounded-[1.15rem] bg-white px-4 text-[1rem] font-semibold tracking-[-0.03em] text-[#0b0e13] transition-transform active:scale-[0.985]"
                 >
                   Save workout
                 </button>

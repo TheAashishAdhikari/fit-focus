@@ -268,9 +268,20 @@ summary {
 
 .glass-scroll {
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior-y: contain;
-  scroll-behavior: smooth;
   scrollbar-width: none;
+}
+
+.glass-scroll-page,
+.glass-scroll-overlay {
+  touch-action: pan-y;
+}
+
+.glass-scroll-page {
+  overscroll-behavior-y: auto;
+}
+
+.glass-scroll-overlay {
+  overscroll-behavior-y: contain;
 }
 
 .glass-scroll::-webkit-scrollbar {

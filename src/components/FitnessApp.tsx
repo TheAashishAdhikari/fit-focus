@@ -46,6 +46,12 @@ const LOCAL_MODE_FLAG = "fit-focus-local-mode-enabled-v1";
 const LOCAL_MODE_STORAGE_KEY = "fit-focus-local-state-v1";
 const LOCAL_MODE_SCOPE = "local-athlete";
 const LOCAL_MODE_NAME = "Local Athlete";
+const LOCAL_MODE_ENABLED = "enabled";
+const LOCAL_MODE_DISABLED = "disabled";
+
+function isLocalDevHost(hostname: string) {
+  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]";
+}
 
 export default function FitnessApp() {
   const [tab, setTab] = useState<Tab>("workout");
@@ -55,6 +61,8 @@ export default function FitnessApp() {
   const [showGreeting, setShowGreeting] = useState(false);
   const [isHydrated, setIsHydrated] = useState(false);
   const [localModeEnabled, setLocalModeEnabled] = useState(false);
+  const [allowLocalhostBypass, setAllowLocalhostBypass] = useState(false);
+  const [hostResolved, setHostResolved] = useState(false);
   const {
     theme,
     themeReady,
@@ -87,7 +95,7 @@ export default function FitnessApp() {
     removeProgressEntry: removeLocalProgressEntry,
   } = usePreviewAppData(LOCAL_MODE_STORAGE_KEY);
 
-  const isLocalMode = !hasSupabaseEnv && localModeEnabled;
+  const isLocalMode = localModeEnabled && (!hasSupabaseEnv || allowLocalhostBypass);
   const isCloudReady = !authLoading && Boolean(user);
   const isReady = isLocalMode || isCloudReady;
   const headerTitle = tab === "plan" ? "Program" : "Progress";
@@ -129,17 +137,29 @@ export default function FitnessApp() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (hasSupabaseEnv) {
+    const localhostBypass = isLocalDevHost(window.location.hostname);
+    let nextLocalModeEnabled = false;
+
+    if (localhostBypass) {
+      const storedPreference = window.localStorage.getItem(LOCAL_MODE_FLAG);
+      if (storedPreference === null) {
+        window.localStorage.setItem(LOCAL_MODE_FLAG, LOCAL_MODE_ENABLED);
+      }
+      nextLocalModeEnabled = window.localStorage.getItem(LOCAL_MODE_FLAG) === LOCAL_MODE_ENABLED;
+    } else if (hasSupabaseEnv) {
       window.localStorage.removeItem(LOCAL_MODE_FLAG);
-      if (!localModeEnabled) return;
-      const frame = window.requestAnimationFrame(() => setLocalModeEnabled(false));
-      return () => window.cancelAnimationFrame(frame);
+    } else {
+      nextLocalModeEnabled = window.localStorage.getItem(LOCAL_MODE_FLAG) === LOCAL_MODE_ENABLED;
     }
-    const nextEnabled = window.localStorage.getItem(LOCAL_MODE_FLAG) === "enabled";
-    if (nextEnabled === localModeEnabled) return;
-    const frame = window.requestAnimationFrame(() => setLocalModeEnabled(nextEnabled));
+
+    const frame = window.requestAnimationFrame(() => {
+      setAllowLocalhostBypass((current) => (current === localhostBypass ? current : localhostBypass));
+      setHostResolved(true);
+      setLocalModeEnabled((current) => (current === nextLocalModeEnabled ? current : nextLocalModeEnabled));
+    });
+
     return () => window.cancelAnimationFrame(frame);
-  }, [hasSupabaseEnv, localModeEnabled]);
+  }, [hasSupabaseEnv]);
 
   useEffect(() => {
     if (!userStorageScope || userStorageScope === "anonymous") {
@@ -197,7 +217,7 @@ export default function FitnessApp() {
 
   function enterLocalMode() {
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(LOCAL_MODE_FLAG, "enabled");
+      window.localStorage.setItem(LOCAL_MODE_FLAG, LOCAL_MODE_ENABLED);
     }
     runViewTransition(() => {
       setLocalModeEnabled(true);
@@ -209,7 +229,11 @@ export default function FitnessApp() {
 
   function exitLocalMode() {
     if (typeof window !== "undefined") {
-      window.localStorage.removeItem(LOCAL_MODE_FLAG);
+      if (allowLocalhostBypass) {
+        window.localStorage.setItem(LOCAL_MODE_FLAG, LOCAL_MODE_DISABLED);
+      } else {
+        window.localStorage.removeItem(LOCAL_MODE_FLAG);
+      }
     }
     runViewTransition(() => {
       setLocalModeEnabled(false);
@@ -254,10 +278,17 @@ export default function FitnessApp() {
             hasSupabaseEnv={hasSupabaseEnv}
             configError={syncError ?? "Set Supabase env vars to continue."}
             onEnterLocalMode={enterLocalMode}
+            allowLocalMode={allowLocalhostBypass}
           />
         )}
-        {hasSupabaseEnv && !isReady && (
-          <AuthScreen onGoogleSignIn={signInWithGoogle} hasSupabaseEnv={hasSupabaseEnv} configError={syncError} />
+        {hasSupabaseEnv && !isReady && hostResolved && (
+          <AuthScreen
+            onGoogleSignIn={signInWithGoogle}
+            hasSupabaseEnv={hasSupabaseEnv}
+            configError={syncError}
+            onEnterLocalMode={allowLocalhostBypass ? enterLocalMode : undefined}
+            allowLocalMode={allowLocalhostBypass}
+          />
         )}
         {hasSupabaseEnv && isCloudReady && dataLoading && (
           <div className="text-secondary rounded-[1.2rem] border border-[color:var(--glass-border)] p-4 text-[0.88rem]">

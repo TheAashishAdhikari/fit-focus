@@ -1125,18 +1125,18 @@ export default function NutritionScreen({
         <button
           type="button"
           onClick={() => openSearch("quick", selectedDate.getHours())}
-          className="fixed bottom-[calc(11.5rem+env(safe-area-inset-bottom))] right-[max(1.25rem,calc((100vw-29.125rem)/2+1.25rem))] z-[105] inline-flex h-[4.15rem] w-[4.15rem] items-center justify-center rounded-full bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_18px_40px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98]"
+          className="touch-pan-y fixed bottom-[calc(11.5rem+env(safe-area-inset-bottom))] right-[max(1.25rem,calc((100vw-29.125rem)/2+1.25rem))] z-[105] inline-flex h-[4.15rem] w-[4.15rem] items-center justify-center rounded-full bg-[var(--gold-primary)] text-[var(--accent-contrast)] shadow-[0_18px_40px_rgba(var(--accent-rgb),0.28)] transition-transform active:scale-[0.98]"
           aria-label="Quick add meal"
         >
           <Plus className="h-8 w-8" strokeWidth={1.8} />
         </button>
 
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(6.45rem+env(safe-area-inset-bottom))] z-[101] flex justify-center px-4">
-          <div className="pointer-events-auto w-full max-w-md">
+          <div className="pointer-events-auto touch-pan-y w-full max-w-md">
             <button
               type="button"
               onClick={() => openSearch("search", selectedDate.getHours())}
-              className="flex w-full items-center gap-3 rounded-[1.45rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-5 py-4 text-left shadow-[0_16px_32px_rgba(0,0,0,0.22)]"
+              className="touch-pan-y flex w-full items-center gap-3 rounded-[1.45rem] border border-[var(--gold-primary)]/10 bg-[#19160f] px-5 py-4 text-left shadow-[0_16px_32px_rgba(0,0,0,0.22)]"
             >
               <Search className="h-6 w-6 shrink-0 text-white/42" strokeWidth={2} />
               <span className="flex-1 text-[1rem] font-medium tracking-[-0.02em] text-white/36">Search food database</span>
@@ -1147,7 +1147,7 @@ export default function NutritionScreen({
       </div>
 
       <NutritionOverlay open={settingsOpen} onClose={() => setSettingsOpen(false)}>
-        <div className="glass-scroll min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
+        <div className="glass-scroll glass-scroll-overlay min-h-0 flex-1 overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5">
           <div className="grid grid-cols-2 gap-4">
             <button
               type="button"
@@ -1257,7 +1257,7 @@ export default function NutritionScreen({
       </NutritionOverlay>
 
       <FullScreenOverlay open={calendarOpen}>
-        <div className="glass-scroll flex-1 overflow-y-auto px-5 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-5 pb-[calc(10rem+env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           <button
             type="button"
             onClick={() => setCalendarOpen(false)}
@@ -1325,7 +1325,7 @@ export default function NutritionScreen({
       </FullScreenOverlay>
 
       <FullScreenOverlay open={searchOpen}>
-        <div className="glass-scroll flex-1 overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+        <div className="glass-scroll glass-scroll-overlay flex-1 overflow-y-auto px-5 pb-[max(2rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
           <div className="flex items-center gap-4">
             <button
               type="button"

@@ -9,6 +9,7 @@ interface AuthScreenProps {
   hasSupabaseEnv: boolean;
   configError?: string | null;
   onEnterLocalMode?: () => void;
+  allowLocalMode?: boolean;
 }
 
 const pillBase =
@@ -45,7 +46,13 @@ function InlineCode({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function AuthScreen({ onGoogleSignIn, hasSupabaseEnv, configError, onEnterLocalMode }: AuthScreenProps) {
+export default function AuthScreen({
+  onGoogleSignIn,
+  hasSupabaseEnv,
+  configError,
+  onEnterLocalMode,
+  allowLocalMode = false,
+}: AuthScreenProps) {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
@@ -68,7 +75,7 @@ export default function AuthScreen({ onGoogleSignIn, hasSupabaseEnv, configError
 
   const errorText = configError ?? message;
   const setupMode = !hasSupabaseEnv;
-  const showLocalMode = setupMode && Boolean(onEnterLocalMode);
+  const showLocalMode = Boolean(onEnterLocalMode) && (setupMode || allowLocalMode);
 
   return (
     <div className="flex min-h-dvh w-full flex-col bg-[radial-gradient(96%_58%_at_50%_-12%,rgba(var(--accent-rgb),0.14),transparent_62%),linear-gradient(180deg,#090704_0%,#050403_100%)]">
@@ -140,7 +147,7 @@ export default function AuthScreen({ onGoogleSignIn, hasSupabaseEnv, configError
               )}
 
               <div className="mt-4">
-                {showLocalMode ? (
+                {showLocalMode && setupMode ? (
                   <button
                     type="button"
                     onClick={onEnterLocalMode}
@@ -157,22 +164,38 @@ export default function AuthScreen({ onGoogleSignIn, hasSupabaseEnv, configError
                     <span className="relative z-[1]">Use Local Mode</span>
                   </button>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignIn()}
-                    disabled={!canSignIn}
-                    className={cn(
-                      pillBase,
-                      "relative isolate overflow-hidden bg-[var(--apple-blue)] text-[var(--accent-contrast)] shadow-[0_10px_30px_color-mix(in_srgb,var(--apple-blue)_30%,transparent)] ring-1 ring-[var(--apple-focus)]/65 disabled:cursor-not-allowed disabled:bg-[#4f2a31] disabled:text-white/55 disabled:shadow-none"
+                  <div className="space-y-3">
+                    <button
+                      type="button"
+                      onClick={() => void handleGoogleSignIn()}
+                      disabled={!canSignIn}
+                      className={cn(
+                        pillBase,
+                        "relative isolate overflow-hidden bg-[var(--apple-blue)] text-[var(--accent-contrast)] shadow-[0_10px_30px_color-mix(in_srgb,var(--apple-blue)_30%,transparent)] ring-1 ring-[var(--apple-focus)]/65 disabled:cursor-not-allowed disabled:bg-[#4f2a31] disabled:text-white/55 disabled:shadow-none"
+                      )}
+                    >
+                      <span
+                        className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_130%_at_0%_0%,color-mix(in_srgb,var(--mesh-gold)_34%,transparent),transparent_58%),radial-gradient(120%_120%_at_100%_100%,color-mix(in_srgb,white_14%,transparent),transparent_62%)]"
+                        aria-hidden
+                      />
+                      <GoogleIcon className="relative z-[1] text-white" />
+                      <span className="relative z-[1]">{pending ? "Opening Google..." : "Continue with Google"}</span>
+                    </button>
+
+                    {showLocalMode && (
+                      <button
+                        type="button"
+                        onClick={onEnterLocalMode}
+                        disabled={!canEnterLocalMode}
+                        className={cn(
+                          pillBase,
+                          "border border-white/10 bg-white/[0.045] text-white/88 disabled:cursor-not-allowed disabled:text-white/45"
+                        )}
+                      >
+                        Use Local Preview
+                      </button>
                     )}
-                  >
-                    <span
-                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_130%_at_0%_0%,color-mix(in_srgb,var(--mesh-gold)_34%,transparent),transparent_58%),radial-gradient(120%_120%_at_100%_100%,color-mix(in_srgb,white_14%,transparent),transparent_62%)]"
-                      aria-hidden
-                    />
-                    <GoogleIcon className="relative z-[1] text-white" />
-                    <span className="relative z-[1]">{pending ? "Opening Google..." : "Continue with Google"}</span>
-                  </button>
+                  </div>
                 )}
               </div>
 
