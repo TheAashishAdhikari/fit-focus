@@ -18,13 +18,13 @@ export default function GlassPageShell({
   mainClassName?: string;
 }) {
   return (
-    <div className="text-primary relative min-h-dvh w-full overflow-x-hidden bg-[var(--background)]">
+    <div className="text-primary relative isolate min-h-dvh w-full overflow-x-hidden bg-[var(--background)]">
       <div
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(92%_54%_at_50%_-8%,rgba(var(--accent-rgb),0.12),transparent_64%),linear-gradient(180deg,#090704_0%,#050403_100%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(92%_54%_at_50%_-8%,rgba(var(--accent-rgb),0.12),transparent_64%),linear-gradient(180deg,#090704_0%,#050403_100%)]"
         aria-hidden
       />
       <div
-        className="pointer-events-none fixed inset-0 -z-10 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_18%,transparent_82%,rgba(0,0,0,0.28))]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.02),transparent_18%,transparent_82%,rgba(0,0,0,0.28))]"
         aria-hidden
       />
 

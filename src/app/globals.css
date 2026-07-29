@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
   --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
@@ -53,6 +54,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --apple-black: #050608;
   --apple-light-bg: #11161d;
   --apple-text-dark: #f6f8fb;
@@ -146,6 +148,12 @@
   box-shadow:
     inset 0 1px 0 0 var(--glass-highlight),
     var(--shadow);
+}
+
+html,
+body {
+  min-height: 100%;
+  background-color: var(--background);
 }
 
 body {
