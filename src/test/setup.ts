@@ -49,11 +49,16 @@ vi.mock("framer-motion", () => {
   const motion = new Proxy(
     {},
     {
-      get: (_target, tag: string) => {
-        const MotionComponent = React.forwardRef<HTMLElement, Record<string, unknown>>(
-          ({ children, ...props }, ref) => React.createElement(tag, { ref, ...stripMotionProps(props) }, children)
-        );
-        MotionComponent.displayName = `MockMotion(${String(tag)})`;
+      get: (_target, tag: string | symbol) => {
+        const elementTag = typeof tag === "string" ? tag : "div";
+        const MotionComponent = React.forwardRef<
+          HTMLElement,
+          React.PropsWithChildren<Record<string, unknown>>
+        >(({ children, ...props }, ref) => {
+          const safeChildren = (children ?? null) as React.ReactNode;
+          return React.createElement(elementTag, { ref, ...stripMotionProps(props) }, safeChildren);
+        });
+        MotionComponent.displayName = `MockMotion(${String(elementTag)})`;
         return MotionComponent;
       },
     }
@@ -177,7 +182,10 @@ class MockFileReader {
 
   readAsDataURL() {
     this.result = "data:image/png;base64,mock-avatar";
-    this.onload?.call(this as unknown as FileReader, new ProgressEvent("load"));
+    this.onload?.call(
+      this as unknown as FileReader,
+      new ProgressEvent("load") as ProgressEvent<FileReader>
+    );
   }
 }
 

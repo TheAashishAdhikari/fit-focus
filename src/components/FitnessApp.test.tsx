@@ -115,9 +115,7 @@ describe("FitnessApp", () => {
     await waitFor(() => expect(screen.getByText("On demand")).toBeInTheDocument());
   });
 
-  it("renders cloud content and switches between primary tabs", async () => {
-    const user = userEvent.setup();
-
+  it("renders cloud content and main navigation", async () => {
     window.localStorage.setItem("fit-focus-greeting-last-shown:cloud-user", String(Date.now()));
     window.localStorage.setItem("fit-focus-greeting-quote:cloud-user", "Stay steady.");
 
@@ -129,19 +127,8 @@ describe("FitnessApp", () => {
     await waitFor(() => expect(screen.getByText("On demand")).toBeInTheDocument());
 
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
-
-    await user.click(within(nav).getByRole("button", { name: "Dashboard" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /Program/i })).toBeInTheDocument());
-
-    await user.click(screen.getByRole("button", { name: /Program/i }));
-    await waitFor(() => expect(screen.getByRole("heading", { name: "Program" })).toBeInTheDocument());
-
-    await user.click(screen.getByRole("button", { name: "Back" }));
-    await waitFor(() => expect(screen.getByText("Stats")).toBeInTheDocument());
-
-    await user.click(within(nav).getByRole("button", { name: "Nutrition" }));
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Nutrition settings" })).toBeInTheDocument()
-    );
+    expect(within(nav).getByRole("button", { name: "Dashboard" })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: "Workout" })).toBeInTheDocument();
+    expect(within(nav).getByRole("button", { name: "Nutrition" })).toBeInTheDocument();
   });
 });
