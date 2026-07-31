@@ -567,11 +567,10 @@ export default function DashboardScreen({
 
   const dayCompletion = workoutPlan.map((day) => isDayComplete(day, logsByDay.get(day.id)));
 
-  const unlockedIndex = useMemo(() => {
-    let idx = 0;
-    while (idx < dayCompletion.length && dayCompletion[idx]) idx += 1;
-    return Math.min(idx, Math.max(dayCompletion.length - 1, 0));
-  }, [dayCompletion]);
+  const unlockedIndex = useMemo(
+    () => Math.max(workoutPlan.length - 1, 0),
+    [workoutPlan.length]
+  );
 
   const [activePlanDayId, setActivePlanDayId] = useState(() => {
     if (initialDayId) return initialDayId;
@@ -683,7 +682,7 @@ export default function DashboardScreen({
   const overviewDayIntensity = useMemo(() => getWorkoutIntensityLabel(overviewDay), [overviewDay]);
   const overviewDayLocked = overviewDayIndex > unlockedIndex;
   const overviewDayComplete = dayCompletion[overviewDayIndex] ?? false;
-  const overviewDayActionLabel = overviewDayLocked ? "Locked" : overviewDayLoggedSets > 0 ? "Resume" : "Start day";
+  const overviewDayActionLabel = overviewDayLoggedSets > 0 ? "Resume" : "Start day";
   const completedWorkoutDays = useMemo(() => dayCompletion.filter(Boolean).length, [dayCompletion]);
   const remainingWorkoutDays = useMemo(
     () => Math.max(workoutPlan.length - completedWorkoutDays, 0),
@@ -1098,7 +1097,7 @@ export default function DashboardScreen({
       const nextIndex = Math.min(activeIndex + 1, workoutPlan.length - 1);
       if (nextIndex !== activeIndex) {
         const nextDay = workoutPlan[nextIndex];
-        setSaveToast(`${activePlanDay.name} complete. ${nextDay.name} unlocked.`);
+        setSaveToast(`${activePlanDay.name} complete. Up next: ${nextDay.name}.`);
         loadDay(nextDay.id, true);
       } else {
         setSaveToast("Final day complete. Great week.");

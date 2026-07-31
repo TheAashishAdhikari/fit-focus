@@ -266,6 +266,31 @@ describe("screen components", () => {
     expect(screen.getByRole("tablist", { name: "Training days" })).toBeInTheDocument();
   });
 
+  it("allows reviewing back day before earlier days are completed", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <DashboardScreen
+        todayWorkout={seedWorkoutPlan[0]}
+        workoutPlan={seedWorkoutPlan}
+        workoutLogs={[]}
+        completedWeek={0}
+        weeklyCompletionPercent={0}
+        latestBodyweight={null}
+        calfWeek={0}
+        streak={0}
+        weakStatus={getWeakPointStatus(seedWorkoutPlan, [])}
+        onSaveWorkout={vi.fn()}
+      />
+    );
+
+    await user.click(screen.getByRole("button", { name: "Open training days" }));
+    await user.click(screen.getByRole("tab", { name: "D2" }));
+
+    expect(await screen.findByText("Back + Side Delts + Calves")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start day D2" })).toBeInTheDocument();
+  });
+
   it("shows the reset exercises inside the on-demand session flow", async () => {
     const user = userEvent.setup();
 
